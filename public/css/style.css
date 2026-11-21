@@ -1,0 +1,608 @@
+/* Good Maps — design tokens from the Canva mockup (coral red, black, white, Montserrat). */
+:root {
+  --red: #f2545b;
+  --red-dark: #d9434a;
+  --black: #111111;
+  --text: #1d1d1f;
+  --muted: #6b6b70;
+  --field: #ececec;
+  --bg: #ffffff;
+  --backdrop: #f3f3f5;
+  --radius: 12px;
+  --font: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --app-width: 480px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--backdrop);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Phone-sized column, centred on large screens, full-screen on mobile. */
+.app {
+  position: relative;
+  max-width: var(--app-width);
+  height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  overflow: hidden;
+  box-shadow: 0 0 40px rgb(0 0 0 / 8%);
+}
+
+/* ---------- Brand ---------- */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.brand__logo {
+  display: block;
+}
+
+.brand__name {
+  margin: 0;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--black);
+  line-height: 1;
+}
+
+.brand__good {
+  color: var(--red);
+}
+
+.brand__tagline {
+  margin: 0.5rem 0 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.brand--large .brand__logo {
+  width: 84px;
+  height: 84px;
+}
+
+.brand--large .brand__name {
+  font-size: 2.2rem;
+  margin-top: 0.4rem;
+}
+
+.brand--small .brand__logo {
+  width: 34px;
+  height: 34px;
+}
+
+.brand--small .brand__name {
+  font-size: 1rem;
+  margin-top: 2px;
+}
+
+/* ---------- 1. Splash ---------- */
+.splash {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#fff, #f7f7f7);
+  transition: opacity 0.5s ease;
+}
+
+.splash.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash .brand {
+  animation: pop 0.7s ease-out both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- 3. Main screen ---------- */
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) 16px 10px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2.5px solid var(--black);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.icon-btn:hover {
+  transform: scale(1.06);
+}
+
+.icon-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--black);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+svg .fill {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.icon-btn svg .fill {
+  fill: var(--black);
+  stroke: var(--black);
+}
+
+.map {
+  flex: 1 1 46%;
+  min-height: 220px;
+  background: #e8e4dc;
+}
+
+.panel {
+  flex: 0 1 auto;
+  max-height: 58%;
+  overflow-y: auto;
+  padding: 14px 16px max(12px, env(safe-area-inset-bottom));
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--primary {
+  background: var(--red);
+  color: #fff;
+}
+
+.btn--primary:hover {
+  background: var(--red-dark);
+}
+
+.btn--ghost {
+  background: transparent;
+  border: 1.5px solid var(--field);
+  color: var(--muted);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.action:focus-visible,
+.nav-btn:focus-visible,
+.chip input:focus-visible + span,
+.input:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 2px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgb(255 255 255 / 45%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Status ---------- */
+.status {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.status:empty {
+  display: none;
+}
+
+.status.is-error {
+  color: var(--red-dark);
+  font-weight: 600;
+}
+
+/* ---------- Suggestion card ---------- */
+.card {
+  margin-top: 14px;
+  text-align: center;
+  animation: fade 0.3s ease;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.card__nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card__title {
+  flex: 1;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.nav-btn {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--field);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.card__desc {
+  margin: 10px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: justify;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fde8e9;
+  color: var(--red-dark);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.card__hours {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.card__address {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.card__actions {
+  display: flex;
+  justify-content: space-around;
+  margin: 14px 0 6px;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--red);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.action__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  flex: none;
+}
+
+.action__icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  color: var(--red);
+}
+
+.action[aria-disabled='true'] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.card__counter {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.disclaimer {
+  margin: 12px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--text);
+}
+
+/* ---------- Map markers ---------- */
+.pin {
+  background: none;
+  border: 0;
+}
+
+.pin svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 30%));
+  transition: transform 0.2s;
+  transform-origin: 50% 100%;
+}
+
+.pin--active svg {
+  transform: scale(1.35);
+}
+
+.me-dot {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #2f80ed;
+  box-shadow: 0 0 0 4px rgb(47 128 237 / 25%);
+}
+
+/* ---------- 2. Dialogs ---------- */
+.dialog {
+  width: min(calc(var(--app-width) - 32px), calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.dialog__body {
+  position: relative;
+  padding: 26px 22px 22px;
+}
+
+.dialog__close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: 0;
+  background: none;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog__title {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.dialog__intro {
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.field {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field__label {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  width: 100%;
+}
+
+.input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--field);
+  font-size: 0.9rem;
+}
+
+select.input {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #555 50%),
+    linear-gradient(135deg, #555 50%, transparent 50%);
+  background-position: calc(100% - 20px) 55%, calc(100% - 15px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.check input {
+  accent-color: var(--red);
+  width: 16px;
+  height: 16px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.chip span {
+  display: inline-block;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: var(--field);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s;
+}
+
+.chip input:checked + span {
+  background: var(--red);
+  color: #fff;
+}
+
+.form-error {
+  min-height: 1em;
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--red-dark);
+  text-align: center;
+}
+
+.muted {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+#info-dialog p {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

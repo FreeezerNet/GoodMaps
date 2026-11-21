@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Good Maps : suggestions d'activités adaptées à vos besoins d'accessibilité." />
+    <meta name="theme-color" content="#f2545b" />
+    <title>Good Maps</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap"
+    />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- 1. Splash screen -->
+      <section id="splash" class="splash" aria-label="Chargement">
+        <div class="brand brand--large">
+          <img src="/img/logo.svg" alt="" class="brand__logo" />
+          <p class="brand__name"><span class="brand__good">GOOD</span> MAPS</p>
+          <p class="brand__tagline">Suggestions d’activités adaptées</p>
+        </div>
+      </section>
+
+      <!-- 3. Main screen: map + suggestion card -->
+      <main id="main" class="main" hidden>
+        <header class="topbar">
+          <button id="btn-prefs" class="icon-btn" type="button" aria-label="Modifier mes préférences">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" />
+              <circle cx="15" cy="7" r="2" />
+              <circle cx="9" cy="12" r="2" />
+              <circle cx="17" cy="17" r="2" />
+            </svg>
+          </button>
+          <div class="brand brand--small">
+            <img src="/img/logo.svg" alt="" class="brand__logo" />
+            <p class="brand__name"><span class="brand__good">GOOD</span> MAPS</p>
+          </div>
+          <button id="btn-info" class="icon-btn" type="button" aria-label="À propos de Good Maps">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 11v6" />
+              <circle cx="12" cy="7.5" r="0.6" class="fill" />
+            </svg>
+          </button>
+        </header>
+
+        <div id="map" class="map" role="region" aria-label="Carte des activités"></div>
+
+        <section class="panel">
+          <button id="btn-suggest" class="btn btn--primary btn--block" type="button">
+            Obtenir des suggestions
+          </button>
+
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+
+          <article id="card" class="card" hidden>
+            <div class="card__nav">
+              <button id="btn-prev" class="nav-btn" type="button" aria-label="Activité précédente">‹</button>
+              <h2 id="card-title" class="card__title"></h2>
+              <button id="btn-next" class="nav-btn" type="button" aria-label="Activité suivante">›</button>
+            </div>
+            <p id="card-desc" class="card__desc"></p>
+            <ul id="card-tags" class="tags" aria-label="Accessibilité"></ul>
+            <p id="card-hours" class="card__hours"></p>
+            <p id="card-address" class="card__address"></p>
+            <div class="card__actions">
+              <a id="card-book" class="action" target="_blank" rel="noopener noreferrer">
+                <span class="action__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 7v10M7 12h10" /></svg>
+                </span>
+                <span>Réservez<br />en ligne</span>
+              </a>
+              <a id="card-call" class="action">
+                <span class="action__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M10 8l6 4-6 4z" class="fill" /></svg>
+                </span>
+                <span>Appelez<br />maintenant</span>
+              </a>
+            </div>
+            <p id="card-counter" class="card__counter"></p>
+          </article>
+
+          <p class="disclaimer">
+            L’IA peut faire des erreurs. Envisagez de vérifier les informations importantes.
+          </p>
+        </section>
+      </main>
+
+      <!-- 2. Preferences form (modal) -->
+      <dialog id="prefs-dialog" class="dialog" aria-labelledby="prefs-title">
+        <form id="prefs-form" class="dialog__body" novalidate>
+          <button type="button" class="dialog__close" data-close aria-label="Fermer">×</button>
+          <h2 id="prefs-title" class="dialog__title">Bienvenue !</h2>
+          <p class="dialog__intro">
+            Pour mieux personnaliser vos suggestions d’activités, merci de remplir ce formulaire.
+          </p>
+
+          <div class="field">
+            <label for="f-city" class="field__label">Ville</label>
+            <input id="f-city" name="city" class="input" type="text" autocomplete="address-level2"
+              placeholder="Ex. Paris" required maxlength="80" />
+            <label class="check">
+              <input id="f-geo" name="useLocation" type="checkbox" />
+              <span>Utiliser ma position actuelle</span>
+            </label>
+          </div>
+
+          <fieldset class="field">
+            <legend class="field__label">Besoins d’accessibilité</legend>
+            <div class="chips" data-group="accessibility"></div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field__label">Centres d’intérêt</legend>
+            <div class="chips" data-group="interests"></div>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-company" class="field__label">Avec qui ?</label>
+            <select id="f-company" name="company" class="input" data-group="company"></select>
+          </div>
+
+          <div class="field">
+            <label for="f-budget" class="field__label">Budget</label>
+            <select id="f-budget" name="budget" class="input" data-group="budget"></select>
+          </div>
+
+          <div class="field">
+            <label for="f-duration" class="field__label">Temps disponible</label>
+            <select id="f-duration" name="duration" class="input" data-group="duration"></select>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert"></p>
+
+          <button type="submit" class="btn btn--primary btn--block">Passer à la carte</button>
+        </form>
+      </dialog>
+
+      <!-- Info dialog -->
+      <dialog id="info-dialog" class="dialog" aria-labelledby="info-title">
+        <div class="dialog__body">
+          <button type="button" class="dialog__close" data-close aria-label="Fermer">×</button>
+          <h2 id="info-title" class="dialog__title">Good Maps</h2>
+          <p>
+            Good Maps vous propose des activités adaptées à vos besoins d’accessibilité,
+            vos envies et votre budget, grâce à l’intelligence artificielle.
+          </p>
+          <p>
+            Les suggestions sont générées automatiquement : vérifiez toujours les horaires et
+            l’accessibilité auprès du lieu avant de vous déplacer.
+          </p>
+          <p id="info-mode" class="muted"></p>
+          <p class="muted">Carte © contributeurs OpenStreetMap.</p>
+          <button type="button" id="btn-reset" class="btn btn--ghost btn--block">
+            Effacer mes préférences enregistrées
+          </button>
+        </div>
+      </dialog>
+    </div>
+
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
