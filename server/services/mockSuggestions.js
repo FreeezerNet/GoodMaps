@@ -4,6 +4,7 @@
  * Sensory profiles are indicative examples for the route planner demo.
  */
 import { sensoryLoad } from './sensoryRoute.js';
+import { localizeActivity } from './mockTranslations.js';
 
 const PARIS_CENTER = { lat: 48.8698, lng: 2.3319 };
 
@@ -149,7 +150,9 @@ export function getMockSuggestions(prefs) {
   const maxBudget = BUDGET_ORDER.indexOf(prefs.budget);
   const excluded = new Set((prefs.exclude ?? []).map((n) => n.toLowerCase()));
 
-  const ranked = ACTIVITIES.filter((a) => !excluded.has(a.name.toLowerCase()))
+  // Localise first: excluded names come back in the user's language.
+  const ranked = ACTIVITIES.map((a) => localizeActivity(a, prefs.lang))
+    .filter((a) => !excluded.has(a.name.toLowerCase()))
     .map((a) => {
       let score = prefs.interests.includes(a.category) ? 2 : 0;
       if (BUDGET_ORDER.indexOf(a.priceRange) <= maxBudget) score += 1;

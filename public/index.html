@@ -19,18 +19,18 @@
   <body>
     <div class="app">
       <!-- 1. Splash screen -->
-      <section id="splash" class="splash" aria-label="Chargement">
+      <section id="splash" class="splash" aria-label="Chargement" data-i18n-aria="aria.loading">
         <div class="brand brand--large">
           <img src="/img/logo.svg" alt="" class="brand__logo" />
           <p class="brand__name"><span class="brand__good">GOOD</span> MAPS</p>
-          <p class="brand__tagline">Suggestions d’activités adaptées</p>
+          <p class="brand__tagline" data-i18n="tagline">Suggestions d’activités adaptées</p>
         </div>
       </section>
 
       <!-- 3. Main screen: map + suggestion card -->
       <main id="main" class="main" hidden>
         <header class="topbar">
-          <button id="btn-prefs" class="icon-btn" type="button" aria-label="Modifier mes préférences">
+          <button id="btn-prefs" class="icon-btn" type="button" aria-label="Modifier mes préférences" data-i18n-aria="aria.prefs">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" />
               <circle cx="15" cy="7" r="2" />
@@ -42,7 +42,7 @@
             <img src="/img/logo.svg" alt="" class="brand__logo" />
             <p class="brand__name"><span class="brand__good">GOOD</span> MAPS</p>
           </div>
-          <button id="btn-info" class="icon-btn" type="button" aria-label="À propos de Good Maps">
+          <button id="btn-info" class="icon-btn" type="button" aria-label="À propos de Good Maps" data-i18n-aria="aria.about">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 11v6" />
               <circle cx="12" cy="7.5" r="0.6" class="fill" />
@@ -50,7 +50,7 @@
           </button>
         </header>
 
-        <div id="map" class="map" role="region" aria-label="Carte des activités"></div>
+        <div id="map" class="map" role="region" aria-label="Carte des activités" data-i18n-aria="aria.map"></div>
 
         <section class="panel">
           <button id="btn-suggest" class="btn btn--primary btn--block" type="button">
@@ -61,13 +61,13 @@
 
           <article id="card" class="card" hidden>
             <div class="card__nav">
-              <button id="btn-prev" class="nav-btn" type="button" aria-label="Activité précédente">‹</button>
+              <button id="btn-prev" class="nav-btn" type="button" aria-label="Activité précédente" data-i18n-aria="aria.prev">‹</button>
               <h2 id="card-title" class="card__title"></h2>
-              <button id="btn-next" class="nav-btn" type="button" aria-label="Activité suivante">›</button>
+              <button id="btn-next" class="nav-btn" type="button" aria-label="Activité suivante" data-i18n-aria="aria.next">›</button>
             </div>
             <p id="card-desc" class="card__desc"></p>
-            <ul id="card-tags" class="tags" aria-label="Accessibilité"></ul>
-            <dl id="card-sensory" class="sensory" aria-label="Ambiance sensorielle"></dl>
+            <ul id="card-tags" class="tags" aria-label="Accessibilité" data-i18n-aria="aria.accessibility"></ul>
+            <dl id="card-sensory" class="sensory" aria-label="Ambiance sensorielle" data-i18n-aria="aria.sensory"></dl>
             <p id="card-hours" class="card__hours"></p>
             <p id="card-address" class="card__address"></p>
             <div class="card__actions">
@@ -75,33 +75,33 @@
                 <span class="action__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24"><path d="M12 7v10M7 12h10" /></svg>
                 </span>
-                <span>Réservez<br />en ligne</span>
+                <span class="action__text" data-i18n="card.book">Réservez en ligne</span>
               </a>
               <a id="card-call" class="action">
                 <span class="action__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24"><path d="M10 8l6 4-6 4z" class="fill" /></svg>
                 </span>
-                <span>Appelez<br />maintenant</span>
+                <span class="action__text" data-i18n="card.call">Appelez maintenant</span>
               </a>
             </div>
             <p id="card-counter" class="card__counter"></p>
           </article>
 
           <div id="route-controls" class="route-controls" hidden>
-            <label for="route-start" class="route-controls__label">Départ à</label>
+            <label for="route-start" class="route-controls__label" data-i18n="route.startAt">Départ à</label>
             <input id="route-start" class="input input--time" type="time" value="10:00" />
-            <button id="btn-route" class="btn btn--calm" type="button">Planifier un parcours apaisé</button>
+            <button id="btn-route" class="btn btn--calm" type="button" data-i18n="route.plan">Planifier un parcours apaisé</button>
           </div>
 
           <section id="route" class="route" hidden aria-labelledby="route-title">
             <div class="route__head">
-              <h2 id="route-title" class="route__title">Votre parcours apaisé</h2>
-              <button id="btn-route-close" class="nav-btn" type="button" aria-label="Fermer le parcours">×</button>
+              <h2 id="route-title" class="route__title" data-i18n="route.title">Votre parcours apaisé</h2>
+              <button id="btn-route-close" class="nav-btn" type="button" aria-label="Fermer le parcours" data-i18n-aria="aria.closeRoute">×</button>
             </div>
             <p id="route-summary" class="route__summary"></p>
             <div class="energy">
               <p class="energy__label">
-                <span id="energy-label">Énergie sensorielle en fin de parcours</span>
+                <span id="energy-label" data-i18n="route.energy">Énergie sensorielle en fin de parcours</span>
                 <span id="energy-value" class="energy__value" aria-hidden="true"></span>
               </p>
               <div class="energy__track" role="meter" aria-labelledby="energy-label" aria-valuemin="0"
@@ -114,7 +114,7 @@
             <p id="route-disclaimer" class="muted route__disclaimer"></p>
           </section>
 
-          <p class="disclaimer">
+          <p class="disclaimer" data-i18n="disclaimer">
             L’IA peut faire des erreurs. Envisagez de vérifier les informations importantes.
           </p>
         </section>
@@ -123,75 +123,91 @@
       <!-- 2. Preferences form (modal) -->
       <dialog id="prefs-dialog" class="dialog" aria-labelledby="prefs-title">
         <form id="prefs-form" class="dialog__body" novalidate>
-          <button type="button" class="dialog__close" data-close aria-label="Fermer">×</button>
-          <h2 id="prefs-title" class="dialog__title">Bienvenue !</h2>
-          <p class="dialog__intro">
+          <button type="button" class="dialog__close" data-close aria-label="Fermer" data-i18n-aria="aria.close">×</button>
+          <div class="lang-row">
+            <label for="f-lang" class="lang-row__label" data-i18n="form.language">Langue</label>
+            <select id="f-lang" class="input lang-select" data-lang-select>
+              <option value="fr" lang="fr">Français</option>
+              <option value="en" lang="en">English</option>
+              <option value="ga" lang="ga">Gaeilge</option>
+            </select>
+          </div>
+          <h2 id="prefs-title" class="dialog__title" data-i18n="form.title">Bienvenue !</h2>
+          <p class="dialog__intro" data-i18n="form.intro">
             Pour mieux personnaliser vos suggestions d’activités, merci de remplir ce formulaire.
           </p>
 
           <div class="field">
-            <label for="f-city" class="field__label">Ville</label>
+            <label for="f-city" class="field__label" data-i18n="form.city">Ville</label>
             <input id="f-city" name="city" class="input" type="text" autocomplete="address-level2"
-              placeholder="Ex. Paris" required maxlength="80" />
+              placeholder="Ex. Paris" data-i18n-placeholder="form.cityPlaceholder" required maxlength="80" />
             <label class="check">
               <input id="f-geo" name="useLocation" type="checkbox" />
-              <span>Utiliser ma position actuelle</span>
+              <span data-i18n="form.useLocation">Utiliser ma position actuelle</span>
             </label>
           </div>
 
           <fieldset class="field">
-            <legend class="field__label">Besoins d’accessibilité</legend>
+            <legend class="field__label" data-i18n="form.accessibility">Besoins d’accessibilité</legend>
             <div class="chips" data-group="accessibility"></div>
           </fieldset>
 
           <fieldset class="field">
-            <legend class="field__label">Sensibilités sensorielles <span class="optional">(facultatif)</span></legend>
-            <p class="field__hint">Pour des parcours plus calmes et prévisibles.</p>
+            <legend class="field__label"><span data-i18n="form.sensory">Sensibilités sensorielles</span> <span class="optional" data-i18n="form.optional">(facultatif)</span></legend>
+            <p class="field__hint" data-i18n="form.sensoryHint">Pour des parcours plus calmes et prévisibles.</p>
             <div class="chips" data-group="sensory"></div>
           </fieldset>
 
           <fieldset class="field">
-            <legend class="field__label">Centres d’intérêt</legend>
+            <legend class="field__label" data-i18n="form.interests">Centres d’intérêt</legend>
             <div class="chips" data-group="interests"></div>
           </fieldset>
 
           <div class="field">
-            <label for="f-company" class="field__label">Avec qui ?</label>
+            <label for="f-company" class="field__label" data-i18n="form.company">Avec qui ?</label>
             <select id="f-company" name="company" class="input" data-group="company"></select>
           </div>
 
           <div class="field">
-            <label for="f-budget" class="field__label">Budget</label>
+            <label for="f-budget" class="field__label" data-i18n="form.budget">Budget</label>
             <select id="f-budget" name="budget" class="input" data-group="budget"></select>
           </div>
 
           <div class="field">
-            <label for="f-duration" class="field__label">Temps disponible</label>
+            <label for="f-duration" class="field__label" data-i18n="form.duration">Temps disponible</label>
             <select id="f-duration" name="duration" class="input" data-group="duration"></select>
           </div>
 
           <p id="form-error" class="form-error" role="alert"></p>
 
-          <button type="submit" class="btn btn--primary btn--block">Passer à la carte</button>
+          <button type="submit" class="btn btn--primary btn--block" data-i18n="form.submit">Passer à la carte</button>
         </form>
       </dialog>
 
       <!-- Info dialog -->
       <dialog id="info-dialog" class="dialog" aria-labelledby="info-title">
         <div class="dialog__body">
-          <button type="button" class="dialog__close" data-close aria-label="Fermer">×</button>
+          <button type="button" class="dialog__close" data-close aria-label="Fermer" data-i18n-aria="aria.close">×</button>
           <h2 id="info-title" class="dialog__title">Good Maps</h2>
-          <p>
+          <div class="lang-row">
+            <label for="i-lang" class="lang-row__label" data-i18n="form.language">Langue</label>
+            <select id="i-lang" class="input lang-select" data-lang-select>
+              <option value="fr" lang="fr">Français</option>
+              <option value="en" lang="en">English</option>
+              <option value="ga" lang="ga">Gaeilge</option>
+            </select>
+          </div>
+          <p data-i18n="info.p1">
             Good Maps vous propose des activités adaptées à vos besoins d’accessibilité,
             vos envies et votre budget, grâce à l’intelligence artificielle.
           </p>
-          <p>
+          <p data-i18n="info.p2">
             Les suggestions sont générées automatiquement : vérifiez toujours les horaires et
             l’accessibilité auprès du lieu avant de vous déplacer.
           </p>
           <p id="info-mode" class="muted"></p>
-          <p class="muted">Carte © contributeurs OpenStreetMap.</p>
-          <button type="button" id="btn-reset" class="btn btn--ghost btn--block">
+          <p class="muted" data-i18n="info.osm">Carte © contributeurs OpenStreetMap.</p>
+          <button type="button" id="btn-reset" class="btn btn--ghost btn--block" data-i18n="info.reset">
             Effacer mes préférences enregistrées
           </button>
         </div>

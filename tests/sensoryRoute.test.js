@@ -46,7 +46,7 @@ describe('planSensoryRoute', () => {
     for (let i = 1; i < visits.length; i += 1) {
       assert.ok(!(visits[i].level === 'intense' && visits[i - 1].level === 'intense'), 'intense stops adjacent');
     }
-    assert.equal(visits.at(-1).level, 'calme');
+    assert.equal(visits.at(-1).level, 'calm');
   });
 
   test('inserts a quiet break before energy runs out', () => {
@@ -151,5 +151,57 @@ describe('POST /api/route', () => {
       .post('/api/route')
       .send({ stops: Array.from({ length: 9 }, () => stops[0]), duration: 'journee' });
     assert.equal(tooMany.status, 400);
+  });
+});
+
+describe('languages', () => {
+  let app;
+  before(() => {
+    app = createApp();
+  });
+
+  test('planner texts follow the requested language', () => {
+    const en = planSensoryRoute({ stops, duration: 'journee', sensory: ['bruit'], lang: 'en' });
+    const ga = planSensoryRoute({ stops, duration: 'journee', sensory: ['bruit'], lang: 'ga' });
+    const fr = planSensoryRoute({ stops, duration: 'journee', sensory: ['bruit'] });
+    assert.match(en.disclaimer, /straight-line/);
+    assert.match(ga.disclaimer, /líne dhíreach/);
+    assert.match(fr.disclaimer, /vol d’oiseau/);
+    const loudVisit = (r) => r.steps.find((s) => s.name === 'Salle de concert');
+    assert.match(loudVisit(en).tips[0], /ear defenders/);
+    assert.match(loudVisit(ga).tips[0], /cosantóirí cluas/);
+    // Level keys never change; only the label does.
+    assert.equal(loudVisit(ga).level, 'intense');
+    assert.equal(loudVisit(ga).levelLabel, 'dian');
+  });
+
+  test('GET /api/options is translated', async () => {
+    const en = await request(app).get('/api/options?lang=en');
+    const ga = await request(app).get('/api/options?lang=ga');
+    const fallback = await request(app).get('/api/options?lang=xx');
+    assert.equal(en.body.accessibility.fauteuil, 'Wheelchair');
+    assert.equal(ga.body.accessibility.fauteuil, 'Cathaoir rothaí');
+    assert.equal(fallback.body.accessibility.fauteuil, 'Fauteuil roulant');
+    // Same keys in every language.
+    assert.deepEqual(Object.keys(en.body.sensory), Object.keys(ga.body.sensory));
+  });
+
+  test('demo suggestions come back in English and Irish', async () => {
+    const prefs = { city: 'Paris', accessibility: ['fauteuil'], interests: ['nature'], company: 'seul', budget: 'gratuit', duration: '1h' };
+    const en = await request(app).post('/api/suggestions').send({ ...prefs, lang: 'en' });
+    const ga = await request(app).post('/api/suggestions').send({ ...prefs, lang: 'ga' });
+    const tuileriesEn = en.body.activities.find((a) => a.name === 'Jardin des Tuileries');
+    const tuileriesGa = ga.body.activities.find((a) => a.name === 'Jardin des Tuileries');
+    assert.match(tuileriesEn.description, /garden/);
+    assert.match(tuileriesGa.description, /Gairdín/);
+    assert.match(tuileriesGa.sensory.quietSpace, /scáth/);
+  });
+
+  test('errors are translated and unknown languages rejected', async () => {
+    const bad = await request(app).post('/api/route').send({ stops, duration: 'never', lang: 'ga' });
+    assert.equal(bad.status, 400);
+    assert.equal(bad.body.error, 'Foirm neamhbhailí.');
+    const unknown = await request(app).post('/api/route').send({ stops, duration: 'journee', lang: 'de' });
+    assert.equal(unknown.status, 400);
   });
 });

@@ -1,7 +1,8 @@
 import { api } from './api.js';
 import { storage } from './storage.js';
 import { createMap } from './map.js';
-import { buildForm, fillForm, readForm } from './form.js';
+import { buildForm, fillForm, formValues, readForm } from './form.js';
+import { applyStatic, getLang, locale, setLang, t } from './i18n.js';
 
 const SPLASH_MS = 1600;
 const $ = (id) => document.getElementById(id);
@@ -45,8 +46,7 @@ const els = {
   energyValue: $('energy-value'),
 };
 
-const SENSORY_LABELS = { noise: 'Bruit', crowd: 'Affluence', light: 'Lumière', smell: 'Odeurs' };
-const LEVEL_TEXT = { faible: 'faible', modere: 'modéré', eleve: 'élevé' };
+const SENSORY_DIMENSIONS = ['noise', 'crowd', 'light', 'smell'];
 const LEVEL_DOTS = { faible: 1, modere: 2, eleve: 3 };
 
 const state = {
@@ -55,6 +55,8 @@ const state = {
   loading: false,
   position: null,
   planning: false,
+  mode: null,
+  lastRoute: null,
 };
 
 const map = createMap('map', { onSelect: selectActivity });
@@ -73,9 +75,9 @@ function setLoading(loading) {
     const spinner = document.createElement('span');
     spinner.className = 'spinner';
     spinner.setAttribute('aria-hidden', 'true');
-    els.btnSuggest.replaceChildren(spinner, ' Recherche en cours…');
+    els.btnSuggest.replaceChildren(spinner, ` ${t('btn.searching')}`);
   } else {
-    els.btnSuggest.textContent = state.activities.length ? 'Nouvelles suggestions' : 'Obtenir des suggestions';
+    els.btnSuggest.textContent = t(state.activities.length ? 'btn.more' : 'btn.suggest');
   }
 }
 
@@ -109,7 +111,7 @@ function selectActivity(index) {
     }),
   );
   renderSensory(activity.sensory);
-  els.cardHours.textContent = activity.openingHours ? `Horaires : ${activity.openingHours}` : '';
+  els.cardHours.textContent = activity.openingHours ? t('card.hours', activity.openingHours) : '';
   els.cardAddress.textContent = activity.address;
   setLink(els.cardBook, activity.bookingUrl);
   setLink(els.cardCall, activity.phone ? `tel:${activity.phone}` : '');
@@ -128,7 +130,8 @@ function renderSensory(sensory) {
     return;
   }
   els.cardSensory.replaceChildren(
-    ...Object.entries(SENSORY_LABELS).map(([key, text]) => {
+    ...SENSORY_DIMENSIONS.map((key) => {
+      const text = t(`sensory.${key}`);
       const level = sensory[key] ?? 'modere';
       const row = document.createElement('div');
       row.className = `sensory__item sensory__item--${level}`;
@@ -139,7 +142,7 @@ function renderSensory(sensory) {
       dots.className = 'sensory__dots';
       dots.setAttribute('aria-hidden', 'true');
       dots.textContent = '●'.repeat(LEVEL_DOTS[level]) + '○'.repeat(3 - LEVEL_DOTS[level]);
-      dd.append(dots, ` ${LEVEL_TEXT[level]}`);
+      dd.append(dots, ` ${t(`level.${level}`)}`);
       row.append(dt, dd);
       return row;
     }),
@@ -155,7 +158,7 @@ const el = (tag, className, text) => {
   return node;
 };
 
-const km = (n) => `${n.toLocaleString('fr-FR')} km`;
+const km = (n) => `${n.toLocaleString(locale())} km`;
 
 function formatMinutes(total) {
   const h = Math.floor(total / 60);
@@ -167,20 +170,20 @@ function renderRoute(route) {
   const { summary } = route;
   const parts = [
     `${summary.startTime} → ${summary.endTime} (${formatMinutes(summary.totalMinutes)})`,
-    `${summary.stops} étape${summary.stops > 1 ? 's' : ''}`,
-    `${summary.breaks} pause${summary.breaks > 1 ? 's' : ''}`,
+    t('route.stops', summary.stops),
+    t('route.breaks', summary.breaks),
     km(summary.distanceKm),
-    `intensité max : ${summary.level}`,
+    t('route.peak', summary.levelLabel),
   ];
   els.routeSummary.textContent = parts.join(' · ');
 
   els.energyMeter.setAttribute('aria-valuenow', String(summary.energyEnd));
-  els.energyMeter.setAttribute('aria-valuetext', `${summary.energyEnd} %`);
+  els.energyMeter.setAttribute('aria-valuetext', t('percent', summary.energyEnd));
   els.energyFill.style.width = `${summary.energyEnd}%`;
-  els.energyValue.textContent = `${summary.energyEnd} %`;
+  els.energyValue.textContent = t('percent', summary.energyEnd);
   els.energyFill.dataset.level = summary.energyEnd < 30 ? 'low' : summary.energyEnd < 60 ? 'mid' : 'high';
 
-  const notes = [...route.warnings, ...route.skipped.map((s) => `Non inclus : ${s.name} — ${s.reason}`)];
+  const notes = [...route.warnings, ...route.skipped.map((s) => t('route.skipped', s.name, s.reason))];
   els.routeWarnings.replaceChildren(...notes.map((w) => el('li', '', w)));
 
   els.routeSteps.replaceChildren(
@@ -191,28 +194,28 @@ function renderRoute(route) {
       } else if (step.type === 'walk') {
         li.append(
           el('span', 'step__time', step.time),
-          el('span', 'step__meta', `${formatMinutes(step.minutes)} de trajet (${km(step.distanceKm)}) vers ${step.to}`),
+          el('span', 'step__meta', t('route.walk', formatMinutes(step.minutes), km(step.distanceKm), step.to)),
         );
       } else if (step.type === 'break') {
         li.append(
           el('span', 'step__time', step.time),
-          el('span', 'step__title', `Pause au calme · ${step.minutes} min`),
+          el('span', 'step__title', t('route.break', step.minutes)),
           el('p', 'step__advice', step.advice),
-          el('span', 'step__energy', `Énergie après la pause : ${step.energy} %`),
+          el('span', 'step__energy', t('route.breakEnergy', step.energy)),
         );
       } else {
         const title = el('button', 'step__title step__link', step.name);
         title.type = 'button';
         title.addEventListener('click', () => selectActivity(step.index));
-        const badge = el('span', `badge badge--${step.level}`, step.level);
+        const badge = el('span', `badge badge--${step.level}`, step.levelLabel);
         const tips = el('ul', 'step__tips');
-        tips.append(...step.tips.map((t) => el('li', '', t)));
+        tips.append(...step.tips.map((tip) => el('li', '', tip)));
         li.append(
           el('span', 'step__time', `${step.arrive} – ${step.leave}`),
           title,
           badge,
           tips,
-          el('span', 'step__energy', `Énergie : ${step.energyBefore} % → ${step.energy} %`),
+          el('span', 'step__energy', t('route.visitEnergy', step.energyBefore, step.energy)),
         );
       }
       return li;
@@ -220,6 +223,7 @@ function renderRoute(route) {
   );
   els.routeDisclaimer.textContent = route.disclaimer;
   els.route.hidden = false;
+  state.lastRoute = route;
   map.showRoute(route);
   // Scroll the panel only (scrollIntoView would also scroll the clipped app shell and hide the map).
   const panel = els.route.closest('.panel');
@@ -232,7 +236,7 @@ async function planRoute() {
   if (!saved || !state.activities.length || state.planning) return;
   state.planning = true;
   els.btnRoute.disabled = true;
-  setStatus('Préparation d’un parcours calme et prévisible…');
+  setStatus(t('status.planning'));
   try {
     const body = {
       stops: state.activities.map(({ name, category, lat, lng, sensory }) => ({
@@ -266,6 +270,7 @@ async function planRoute() {
 
 function closeRoute() {
   els.route.hidden = true;
+  state.lastRoute = null;
   map.clearRoute();
 }
 
@@ -293,7 +298,7 @@ async function fetchSuggestions() {
   if (state.loading) return;
 
   setLoading(true);
-  setStatus('L’IA prépare des activités adaptées pour vous…');
+  setStatus(t('status.loading'));
 
   try {
     const { useLocation, ...prefs } = saved;
@@ -311,7 +316,7 @@ async function fetchSuggestions() {
 
     const result = await api.suggestions(prefs);
     if (!result.activities.length) {
-      setStatus('Aucune activité trouvée. Essayez d’élargir vos critères.', true);
+      setStatus(t('status.none'), true);
       return;
     }
 
@@ -323,7 +328,7 @@ async function fetchSuggestions() {
     selectActivity(0);
     setStatus(
       result.mode === 'demo'
-        ? `Mode démo : exemples à ${result.city} (ajoutez une clé API pour des suggestions IA).`
+        ? t('status.demo', result.city)
         : '',
     );
   } catch (error) {
@@ -370,13 +375,51 @@ function wireDialogs() {
   els.btnReset.addEventListener('click', () => {
     storage.clearAll();
     els.infoDialog.close();
-    setStatus('Préférences effacées.');
+    setStatus(t('status.cleared'));
   });
+}
+
+/* ---------------- Language ---------------- */
+
+function showMode() {
+  if (state.mode) els.infoMode.textContent = t(state.mode === 'ai' ? 'info.modeAi' : 'info.modeDemo');
+}
+
+async function changeLang(lang) {
+  if (lang === getLang()) return;
+  setLang(lang);
+  applyStatic();
+  document.querySelectorAll('[data-lang-select]').forEach((select) => {
+    select.value = lang;
+  });
+  showMode();
+  if (!state.loading) setLoading(false);
+
+  // Rebuild the form choices in the new language, keeping what the user already ticked.
+  const values = formValues(els.prefsForm);
+  try {
+    buildForm(els.prefsForm, await api.options());
+    fillForm(els.prefsForm, values);
+  } catch (error) {
+    setStatus(error.message, true);
+  }
+
+  if (state.activities.length) {
+    selectActivity(state.index);
+    if (state.lastRoute) await planRoute();
+    setStatus(t('status.langChanged'));
+  }
 }
 
 /* ---------------- Boot ---------------- */
 
 async function init() {
+  applyStatic();
+  document.querySelectorAll('[data-lang-select]').forEach((select) => {
+    select.value = getLang();
+    select.addEventListener('change', () => changeLang(select.value));
+  });
+  setLoading(false);
   wireDialogs();
   els.btnSuggest.addEventListener('click', fetchSuggestions);
   els.btnPrev.addEventListener('click', () => selectActivity(state.index - 1));
@@ -389,8 +432,8 @@ async function init() {
   try {
     const [options, health] = await Promise.all([api.options(), api.health()]);
     buildForm(els.prefsForm, options);
-    els.infoMode.textContent =
-      health.mode === 'ai' ? 'Suggestions générées par Claude (Anthropic).' : 'Mode démo : données d’exemple hors-ligne.';
+    state.mode = health.mode;
+    showMode();
   } catch (error) {
     setStatus(error.message, true);
   }

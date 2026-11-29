@@ -32,6 +32,15 @@ exactly that.
 Design principles applied to the UI: low-arousal palette for the route view, explicit text labels,
 `prefers-reduced-motion` respected (no smooth scroll), all AI/user text rendered with `textContent`.
 
+### Languages
+
+The whole feature is available in **French, English and Irish (Gaeilge)**. Option keys, sensory level
+keys (`faible`/`modere`/`eleve`) and route level keys (`calm`/`moderate`/`intense`) never change;
+only labels do. Requests carry `lang` (`fr` | `en` | `ga`); the planner returns `levelLabel` next to
+`level`. Server texts live in `server/i18n.js`, interface texts in `public/js/i18n.js`, demo-data
+translations in `server/services/mockTranslations.js`. The Irish text should be reviewed by a fluent
+speaker before release.
+
 ## 3. Data model
 
 Every activity now has a `sensory` profile (in the Claude structured-output schema and in the demo data):

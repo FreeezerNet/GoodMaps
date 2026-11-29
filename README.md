@@ -20,6 +20,7 @@ Bonus :
 - **Recommandations** : « Nouvelles suggestions » exclut les lieux déjà proposés pour en découvrir d’autres.
 - **Géolocalisation** : suggestions proches de la position de l’utilisateur s’il l’autorise.
 - **Parcours sensoriel apaisé** : pour les personnes hypersensibles (TSA, TDAH…), un itinéraire qui évite d’enchaîner les lieux bruyants ou bondés, termine au calme, insère des pauses avant l’épuisement (jauge d’« énergie sensorielle »), respecte le temps disponible et donne pour chaque étape ce qu’il faut savoir (affluence, bruit, espace calme, heures calmes). Voir [`docs/sensory-route-planning.md`](docs/sensory-route-planning.md).
+- **Trois langues** : français, anglais et irlandais (Gaeilge). Sélecteur dans le formulaire et dans « À propos » ; langue du navigateur par défaut. L’interface, les choix du formulaire, les conseils du parcours, les erreurs, les données démo et les réponses de Claude suivent la langue choisie (champ `lang` : `fr`, `en`, `ga`).
 - **Mode démo** : sans clé API, l’application fonctionne avec des données d’exemple (Paris).
 
 ## Stack
@@ -72,6 +73,7 @@ GoodMaps/
 │   ├── index.js                 # Démarrage du serveur
 │   ├── app.js                   # App Express : sécurité, routes, fichiers statiques, erreurs
 │   ├── config.js                # Configuration (variables d'environnement)
+│   ├── i18n.js                  # Traductions serveur (fr / en / ga)
 │   ├── schemas.js               # Options du formulaire + schémas Zod (entrée / JSON IA)
 │   ├── routes/api.js            # /api/health, /api/options, /api/suggestions, /api/route
 │   └── services/
@@ -83,7 +85,7 @@ GoodMaps/
 │   ├── index.html               # Les 3 écrans de la maquette
 │   ├── css/style.css
 │   ├── img/logo.svg
-│   └── js/                      # app.js (orchestration), api.js, map.js, form.js, storage.js
+│   └── js/                      # app.js (orchestration), api.js, map.js, form.js, storage.js, i18n.js
 ├── docs/sensory-route-planning.md
 ├── tests/                       # api.test.js, sensoryRoute.test.js
 └── .github/workflows/ci.yml

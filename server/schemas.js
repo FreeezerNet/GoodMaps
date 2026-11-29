@@ -1,53 +1,11 @@
 import * as z from 'zod/v4';
+import { LANGS, OPTION_LABELS } from './i18n.js';
 
-/** Allowed values for the questionnaire (shared with the front-end via GET /api/options). */
-export const OPTIONS = Object.freeze({
-  accessibility: {
-    fauteuil: 'Fauteuil roulant',
-    mobilite_reduite: 'Mobilité réduite (marche difficile)',
-    malvoyant: 'Déficience visuelle',
-    malentendant: 'Déficience auditive',
-    cognitif: 'Handicap cognitif / mental',
-    poussette: 'Poussette / jeunes enfants',
-    sensoriel: 'Hypersensibilité sensorielle (TSA, TDAH…)',
-    aucun: 'Aucun besoin particulier',
-  },
-  interests: {
-    culture: 'Culture & musées',
-    nature: 'Nature & parcs',
-    gastronomie: 'Gastronomie',
-    spectacles: 'Spectacles & musique',
-    sport: 'Sport & loisirs',
-    shopping: 'Shopping',
-    patrimoine: 'Patrimoine & architecture',
-    detente: 'Détente & bien-être',
-  },
-  // Sensory sensitivities: drive the sensory route planner (all optional).
-  sensory: {
-    bruit: 'Bruit',
-    foule: 'Foule',
-    lumiere: 'Lumières vives',
-    odeurs: 'Odeurs fortes',
-    imprevus: 'Besoin de prévisibilité',
-  },
-  company: {
-    seul: 'Seul(e)',
-    couple: 'En couple',
-    famille: 'En famille',
-    amis: 'Entre amis',
-  },
-  budget: {
-    gratuit: 'Gratuit',
-    petit: 'Petit budget (< 20 €)',
-    moyen: 'Moyen (20 – 50 €)',
-    eleve: 'Pas de limite',
-  },
-  duration: {
-    '1h': 'Environ 1 heure',
-    demi_journee: 'Une demi-journée',
-    journee: 'Une journée',
-  },
-});
+/**
+ * Allowed values for the questionnaire. Keys are language-independent; these are the
+ * French labels (see server/i18n.js for English and Irish). Served via GET /api/options.
+ */
+export const OPTIONS = Object.freeze(OPTION_LABELS.fr);
 
 const keysOf = (obj) => Object.keys(obj);
 
@@ -75,6 +33,8 @@ export const preferencesSchema = z
       .optional(),
     // Names of places already suggested, to get new ideas on "Obtenir des suggestions" again.
     exclude: z.array(z.string().trim().max(120)).max(30).optional(),
+    // Language of the generated texts (fr, en, ga).
+    lang: z.enum(LANGS).optional(),
   })
   .strict();
 
@@ -157,5 +117,6 @@ export const routeRequestSchema = z
     accessibility: z.array(z.enum(keysOf(OPTIONS.accessibility))).max(8).optional(),
     sensory: z.array(z.enum(keysOf(OPTIONS.sensory))).max(5).optional(),
     duration: z.enum(keysOf(OPTIONS.duration)),
+    lang: z.enum(LANGS).optional(),
   })
   .strict();

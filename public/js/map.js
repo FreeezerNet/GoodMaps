@@ -1,4 +1,5 @@
 /* global L */
+import { t } from './i18n.js';
 /** Leaflet map with red Good Maps pins. */
 
 const DEFAULT_CENTER = [48.8698, 2.3319]; // Paris, Opéra
@@ -66,7 +67,7 @@ export function createMap(elementId, { onSelect }) {
       if (!meMarker) {
         meMarker = L.marker(latLng, {
           icon: L.divIcon({ className: 'me-dot', iconSize: [16, 16] }),
-          title: 'Ma position',
+          title: t('map.me'),
           interactive: false,
         }).addTo(map);
       } else {
@@ -98,7 +99,7 @@ export function createMap(elementId, { onSelect }) {
         } else if (step.type === 'break') {
           L.marker([step.lat, step.lng], {
             icon: L.divIcon({ className: 'route-pause', html: 'II', iconSize: [20, 20], iconAnchor: [-6, 26] }),
-            title: 'Pause au calme',
+            title: t('map.pause'),
             interactive: false,
           }).addTo(routeLayer);
         }

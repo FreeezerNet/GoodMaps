@@ -117,5 +117,7 @@ describe('prompt', () => {
     assert.match(prompt, /Fauteuil roulant/);
     assert.match(prompt, /Culture & musées/);
     assert.match(prompt, /Musée du Louvre/);
+    assert.match(prompt, /Langue de réponse : français/);
+    assert.match(buildUserPrompt({ ...validPrefs, lang: 'ga' }), /Langue de réponse : irlandais \(Gaeilge\)/);
   });
 });

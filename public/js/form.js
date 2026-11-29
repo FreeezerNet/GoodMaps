@@ -1,4 +1,5 @@
 /** Builds the preferences form from the server's options and reads/writes its values. */
+import { t } from './i18n.js';
 
 const DEFAULTS = {
   city: 'Paris',
@@ -40,6 +41,9 @@ export function buildForm(form, options) {
   });
 
   // "Aucun besoin particulier" is exclusive with the other accessibility needs.
+  // (Bound once: buildForm runs again when the language changes.)
+  if (form.dataset.wired) return;
+  form.dataset.wired = 'true';
   form.addEventListener('change', (event) => {
     const input = event.target;
     if (input.name !== 'accessibility' || !input.checked) return;
@@ -66,9 +70,9 @@ export function fillForm(form, prefs) {
 const checkedValues = (form, group) =>
   [...form.querySelectorAll(`input[name="${group}"]:checked`)].map((i) => i.value);
 
-/** Returns `{ prefs }` or `{ error }` (client-side check; the server validates again). */
-export function readForm(form) {
-  const prefs = {
+/** Current values of the form, without validation. */
+export function formValues(form) {
+  return {
     city: form.elements.city.value.trim(),
     accessibility: checkedValues(form, 'accessibility'),
     interests: checkedValues(form, 'interests'),
@@ -78,8 +82,13 @@ export function readForm(form) {
     duration: form.elements.duration.value,
     useLocation: form.elements.useLocation.checked,
   };
-  if (prefs.city.length < 2) return { error: 'Indiquez une ville.' };
-  if (!prefs.accessibility.length) return { error: 'Choisissez au moins un besoin d’accessibilité.' };
-  if (!prefs.interests.length) return { error: 'Choisissez au moins un centre d’intérêt.' };
+}
+
+/** Returns `{ prefs }` or `{ error }` (client-side check; the server validates again). */
+export function readForm(form) {
+  const prefs = formValues(form);
+  if (prefs.city.length < 2) return { error: t('form.errCity') };
+  if (!prefs.accessibility.length) return { error: t('form.errAccessibility') };
+  if (!prefs.interests.length) return { error: t('form.errInterests') };
   return { prefs };
 }

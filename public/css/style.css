@@ -605,6 +605,31 @@ select.input {
   line-height: 1.45;
 }
 
+/* ---------------- Language ---------------- */
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.lang-row__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.lang-select {
+  width: auto;
+  min-height: 36px;
+  padding: 0.35rem 2.2rem 0.35rem 1rem;
+}
+
+.action__text {
+  max-width: 9em;
+}
+
 /* ---------------- Sensory route ---------------- */
 
 .optional {
@@ -822,8 +847,8 @@ select.input {
   font-weight: 700;
 }
 
-.badge--calme { background: #fff; color: var(--calm); }
-.badge--modéré { background: var(--moderate-soft); color: var(--moderate); }
+.badge--calm { background: #fff; color: var(--calm); }
+.badge--moderate { background: var(--moderate-soft); color: var(--moderate); }
 .badge--intense { background: var(--intense-soft); color: var(--intense); }
 
 .route-line {
@@ -845,7 +870,7 @@ select.input {
   border: 2px solid #fff;
 }
 
-.route-num--modéré { background: var(--moderate); }
+.route-num--moderate { background: var(--moderate); }
 .route-num--intense { background: var(--intense); }
 
 .route-pause {

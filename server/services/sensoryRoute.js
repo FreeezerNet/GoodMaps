@@ -15,6 +15,8 @@
  *   and drops the most draining stops if the plan does not fit the time available.
  */
 
+import { PLANNER_TEXT, pickLang } from '../i18n.js';
+
 export const LEVEL_VALUE = Object.freeze({ faible: 0, modere: 1, eleve: 2 });
 
 /** Which user sensitivity amplifies which sensory dimension. */
@@ -147,10 +149,11 @@ export function sensoryLoad(profile, sensitivities = []) {
   return { load: round((total / max) * 10, 1), uncertain: !profile };
 }
 
-export function loadLabel(load) {
+/** Language-independent intensity key: 'calm' | 'moderate' | 'intense'. */
+export function loadLevel(load) {
   if (load >= INTENSE_LOAD) return 'intense';
-  if (load > CALM_LOAD) return 'modéré';
-  return 'calme';
+  if (load > CALM_LOAD) return 'moderate';
+  return 'calm';
 }
 
 function visitDrain(load, minutes) {
@@ -199,48 +202,34 @@ function greedyOrder(stops, origin, speedKmh) {
 
 /* --------------------------------------------------------------- advice */
 
-function tipsFor(stop, sensitivities, visitMinutes) {
+function tipsFor(stop, sensitivities, visitMinutes, T) {
   const s = stop.sensory ?? {};
   const has = (x) => sensitivities.includes(x);
   const tips = [];
-  if (s.noise === 'eleve') {
-    tips.push(has('bruit') ? 'Lieu bruyant : prévoyez un casque anti-bruit ou des bouchons.' : 'Lieu souvent bruyant.');
-  }
+  if (s.noise === 'eleve') tips.push(has('bruit') ? T.noiseSensitive : T.noise);
   if (s.crowd === 'eleve') {
-    tips.push(
-      s.calmHours
-        ? `Forte affluence : moment le plus calme conseillé — ${s.calmHours}.`
-        : 'Forte affluence : évitez si possible les week-ends et le milieu d’après-midi.',
-    );
+    tips.push(s.calmHours ? T.crowdWithHours(s.calmHours) : T.crowd);
   } else if (s.calmHours && has('foule')) {
-    tips.push(`Moment le plus calme : ${s.calmHours}.`);
+    tips.push(T.calmHours(s.calmHours));
   }
-  if (s.light === 'eleve') {
-    tips.push(has('lumiere') ? 'Lumières vives : lunettes teintées ou casquette conseillées.' : 'Éclairage vif.');
-  }
-  if (s.smell === 'eleve') tips.push('Odeurs fortes possibles (cuisine, parfums).');
-  if (s.quietSpace) tips.push(`Espace calme sur place : ${s.quietSpace}.`);
-  if (has('imprevus')) {
-    tips.push(`Durée prévue : environ ${visitMinutes} min. Repérez l’entrée, la sortie et les toilettes en arrivant.`);
-  }
-  if (!stop.sensory) tips.push('Ambiance sensorielle non renseignée : renseignez-vous auprès du lieu.');
+  if (s.light === 'eleve') tips.push(has('lumiere') ? T.lightSensitive : T.light);
+  if (s.smell === 'eleve') tips.push(T.smell);
+  if (s.quietSpace) tips.push(T.quietSpace(s.quietSpace));
+  if (has('imprevus')) tips.push(T.predictability(visitMinutes));
+  if (!stop.sensory) tips.push(T.unknownProfile);
   return tips;
 }
 
-function breakAdvice(previous, next) {
-  if (previous?.sensory?.quietSpace) {
-    return `Pause au calme avant de repartir : ${previous.sensory.quietSpace}.`;
-  }
-  if (previous && previous.load <= CALM_LOAD) {
-    return `Prolongez la pause à « ${previous.name} », un lieu calme, avant de rejoindre « ${next.name} ».`;
-  }
-  return `Pause au calme avant « ${next.name} » : un banc, une rue moins passante ou un café tranquille.`;
+function breakAdvice(previous, next, T) {
+  if (previous?.sensory?.quietSpace) return T.breakQuietSpace(previous.sensory.quietSpace);
+  if (previous && previous.load <= CALM_LOAD) return T.breakCalmPlace(previous.name, next.name);
+  return T.breakGeneric(next.name);
 }
 
 /* ----------------------------------------------------------- simulation */
 
 /** Walks the ordered stops in time, inserting breaks to protect energy. */
-function simulate(order, legs, { startTime, sensitivities, origin }) {
+function simulate(order, legs, { startTime, sensitivities, origin, T }) {
   const steps = [];
   let clock = toMinutes(startTime);
   let energy = ENERGY_START;
@@ -254,7 +243,7 @@ function simulate(order, legs, { startTime, sensitivities, origin }) {
     time: toClock(clock),
     lat: (origin ?? order[0]).lat,
     lng: (origin ?? order[0]).lng,
-    label: origin ? 'Départ de votre position' : 'Début du parcours',
+    label: origin ? T.startFromPosition : T.startOfRoute,
     energy: Math.round(energy),
   });
 
@@ -275,7 +264,7 @@ function simulate(order, legs, { startTime, sensitivities, origin }) {
         minutes: BREAK_MINUTES,
         lat: where.lat,
         lng: where.lng,
-        advice: breakAdvice(previous, stop),
+        advice: breakAdvice(previous, stop, T),
         energy: Math.round(energy),
       });
       clock += BREAK_MINUTES;
@@ -310,11 +299,12 @@ function simulate(order, legs, { startTime, sensitivities, origin }) {
       leave: toClock(clock + minutes),
       minutes,
       load: stop.load,
-      level: loadLabel(stop.load),
+      level: loadLevel(stop.load),
+      levelLabel: T.levels[loadLevel(stop.load)],
       uncertain: stop.uncertain,
       energyBefore: Math.round(clamp(energyBefore, 0, 100)),
       energy: Math.round(clamp(energy, 0, 100)),
-      tips: tipsFor(stop, sensitivities, minutes),
+      tips: tipsFor(stop, sensitivities, minutes, T),
     });
     clock += minutes;
   });
@@ -335,6 +325,7 @@ export function planSensoryRoute(request) {
   const startTime = request.startTime ?? DEFAULT_START_TIME;
   const budget = DURATION_MINUTES[request.duration] ?? DURATION_MINUTES.demi_journee;
   const origin = request.start ?? null;
+  const T = PLANNER_TEXT[pickLang(request.lang)];
 
   let stops = request.stops.map((stop, index) => ({ ...stop, index, ...sensoryLoad(stop.sensory, sensitivities) }));
   const skipped = [];
@@ -343,14 +334,14 @@ export function planSensoryRoute(request) {
   let plan;
   for (;;) {
     const { order, legs } = bestOrder(stops, origin, speedKmh, sensitivities.length > 0);
-    plan = { order, ...simulate(order, legs, { startTime, sensitivities, origin }) };
+    plan = { order, ...simulate(order, legs, { startTime, sensitivities, origin, T }) };
     if (plan.totalMinutes <= budget || stops.length === 1) break;
     const drop = [...stops].sort(
       (a, b) =>
         visitDrain(b.load, VISIT_MINUTES[b.category] ?? 60) - visitDrain(a.load, VISIT_MINUTES[a.category] ?? 60) ||
         b.index - a.index,
     )[0];
-    skipped.push({ name: drop.name, reason: 'Ne tient pas dans le temps disponible sans fatigue excessive.' });
+    skipped.push({ name: drop.name, reason: T.skippedReason });
     stops = stops.filter((s) => s !== drop);
   }
 
@@ -358,16 +349,16 @@ export function planSensoryRoute(request) {
   const peakLoad = Math.max(...visits.map((v) => v.load));
   const warnings = [];
   if (plan.totalMinutes > budget) {
-    warnings.push('Cette activité dépasse à elle seule le temps disponible : prévoyez une visite écourtée.');
+    warnings.push(T.tooLong);
   }
   for (const name of plan.atRisk) {
-    warnings.push(`« ${name} » risque d’être éprouvant : écourtez la visite ou faites une pause dès que besoin.`);
+    warnings.push(T.atRisk(name));
   }
   if (plan.energyEnd < ENERGY_WARNING) {
-    warnings.push('Journée chargée : gardez une solution pour rentrer plus tôt (taxi, transport calme).');
+    warnings.push(T.lowEnergy);
   }
   if (visits.some((v) => v.uncertain)) {
-    warnings.push('Certaines ambiances sensorielles ne sont pas renseignées.');
+    warnings.push(T.uncertain);
   }
 
   const path = plan.steps.filter((s) => s.type === 'start' || s.type === 'visit').map((s) => [s.lat, s.lng]);
@@ -383,14 +374,14 @@ export function planSensoryRoute(request) {
       endTime: toClock(toMinutes(startTime) + plan.totalMinutes),
       energyEnd: Math.round(clamp(plan.energyEnd, 0, 100)),
       peakLoad,
-      level: loadLabel(peakLoad),
+      level: loadLevel(peakLoad),
+      levelLabel: T.levels[loadLevel(peakLoad)],
       speedKmh,
     },
     steps: plan.steps,
     path,
     skipped,
     warnings,
-    disclaimer:
-      'Distances estimées à vol d’oiseau (×1,3) et ambiances sensorielles indicatives : vérifiez auprès des lieux.',
+    disclaimer: T.disclaimer,
   };
 }
