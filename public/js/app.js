@@ -30,12 +30,31 @@ const els = {
   cardCounter: $('card-counter'),
   btnPrev: $('btn-prev'),
   btnNext: $('btn-next'),
+  cardSensory: $('card-sensory'),
+  routeControls: $('route-controls'),
+  routeStart: $('route-start'),
+  btnRoute: $('btn-route'),
+  btnRouteClose: $('btn-route-close'),
+  route: $('route'),
+  routeSummary: $('route-summary'),
+  routeWarnings: $('route-warnings'),
+  routeSteps: $('route-steps'),
+  routeDisclaimer: $('route-disclaimer'),
+  energyMeter: $('energy-meter'),
+  energyFill: $('energy-fill'),
+  energyValue: $('energy-value'),
 };
+
+const SENSORY_LABELS = { noise: 'Bruit', crowd: 'Affluence', light: 'Lumière', smell: 'Odeurs' };
+const LEVEL_TEXT = { faible: 'faible', modere: 'modéré', eleve: 'élevé' };
+const LEVEL_DOTS = { faible: 1, modere: 2, eleve: 3 };
 
 const state = {
   activities: [],
   index: 0,
   loading: false,
+  position: null,
+  planning: false,
 };
 
 const map = createMap('map', { onSelect: selectActivity });
@@ -89,6 +108,7 @@ function selectActivity(index) {
       return li;
     }),
   );
+  renderSensory(activity.sensory);
   els.cardHours.textContent = activity.openingHours ? `Horaires : ${activity.openingHours}` : '';
   els.cardAddress.textContent = activity.address;
   setLink(els.cardBook, activity.bookingUrl);
@@ -100,6 +120,153 @@ function selectActivity(index) {
   els.card.hidden = false;
 
   map.select(index);
+}
+
+function renderSensory(sensory) {
+  if (!sensory) {
+    els.cardSensory.replaceChildren();
+    return;
+  }
+  els.cardSensory.replaceChildren(
+    ...Object.entries(SENSORY_LABELS).map(([key, text]) => {
+      const level = sensory[key] ?? 'modere';
+      const row = document.createElement('div');
+      row.className = `sensory__item sensory__item--${level}`;
+      const dt = document.createElement('dt');
+      dt.textContent = text;
+      const dd = document.createElement('dd');
+      const dots = document.createElement('span');
+      dots.className = 'sensory__dots';
+      dots.setAttribute('aria-hidden', 'true');
+      dots.textContent = '●'.repeat(LEVEL_DOTS[level]) + '○'.repeat(3 - LEVEL_DOTS[level]);
+      dd.append(dots, ` ${LEVEL_TEXT[level]}`);
+      row.append(dt, dd);
+      return row;
+    }),
+  );
+}
+
+/* ---------------- Sensory route ---------------- */
+
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+const km = (n) => `${n.toLocaleString('fr-FR')} km`;
+
+function formatMinutes(total) {
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h ? `${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}` : `${m} min`;
+}
+
+function renderRoute(route) {
+  const { summary } = route;
+  const parts = [
+    `${summary.startTime} → ${summary.endTime} (${formatMinutes(summary.totalMinutes)})`,
+    `${summary.stops} étape${summary.stops > 1 ? 's' : ''}`,
+    `${summary.breaks} pause${summary.breaks > 1 ? 's' : ''}`,
+    km(summary.distanceKm),
+    `intensité max : ${summary.level}`,
+  ];
+  els.routeSummary.textContent = parts.join(' · ');
+
+  els.energyMeter.setAttribute('aria-valuenow', String(summary.energyEnd));
+  els.energyMeter.setAttribute('aria-valuetext', `${summary.energyEnd} %`);
+  els.energyFill.style.width = `${summary.energyEnd}%`;
+  els.energyValue.textContent = `${summary.energyEnd} %`;
+  els.energyFill.dataset.level = summary.energyEnd < 30 ? 'low' : summary.energyEnd < 60 ? 'mid' : 'high';
+
+  const notes = [...route.warnings, ...route.skipped.map((s) => `Non inclus : ${s.name} — ${s.reason}`)];
+  els.routeWarnings.replaceChildren(...notes.map((w) => el('li', '', w)));
+
+  els.routeSteps.replaceChildren(
+    ...route.steps.map((step) => {
+      const li = el('li', `step step--${step.type}`);
+      if (step.type === 'start') {
+        li.append(el('span', 'step__time', step.time), el('span', 'step__title', step.label));
+      } else if (step.type === 'walk') {
+        li.append(
+          el('span', 'step__time', step.time),
+          el('span', 'step__meta', `${formatMinutes(step.minutes)} de trajet (${km(step.distanceKm)}) vers ${step.to}`),
+        );
+      } else if (step.type === 'break') {
+        li.append(
+          el('span', 'step__time', step.time),
+          el('span', 'step__title', `Pause au calme · ${step.minutes} min`),
+          el('p', 'step__advice', step.advice),
+          el('span', 'step__energy', `Énergie après la pause : ${step.energy} %`),
+        );
+      } else {
+        const title = el('button', 'step__title step__link', step.name);
+        title.type = 'button';
+        title.addEventListener('click', () => selectActivity(step.index));
+        const badge = el('span', `badge badge--${step.level}`, step.level);
+        const tips = el('ul', 'step__tips');
+        tips.append(...step.tips.map((t) => el('li', '', t)));
+        li.append(
+          el('span', 'step__time', `${step.arrive} – ${step.leave}`),
+          title,
+          badge,
+          tips,
+          el('span', 'step__energy', `Énergie : ${step.energyBefore} % → ${step.energy} %`),
+        );
+      }
+      return li;
+    }),
+  );
+  els.routeDisclaimer.textContent = route.disclaimer;
+  els.route.hidden = false;
+  map.showRoute(route);
+  // Scroll the panel only (scrollIntoView would also scroll the clipped app shell and hide the map).
+  const panel = els.route.closest('.panel');
+  const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  panel.scrollTo({ top: els.route.offsetTop - panel.offsetTop - 8, behavior: calmMotion ? 'auto' : 'smooth' });
+}
+
+async function planRoute() {
+  const saved = storage.getPrefs();
+  if (!saved || !state.activities.length || state.planning) return;
+  state.planning = true;
+  els.btnRoute.disabled = true;
+  setStatus('Préparation d’un parcours calme et prévisible…');
+  try {
+    const body = {
+      stops: state.activities.map(({ name, category, lat, lng, sensory }) => ({
+        name: name.slice(0, 120),
+        category,
+        lat,
+        lng,
+        ...(sensory && {
+          sensory: {
+            ...sensory,
+            quietSpace: (sensory.quietSpace ?? '').slice(0, 200),
+            calmHours: (sensory.calmHours ?? '').slice(0, 120),
+          },
+        }),
+      })),
+      accessibility: saved.accessibility,
+      sensory: saved.sensory ?? [],
+      duration: saved.duration,
+    };
+    if (els.routeStart.value) body.startTime = els.routeStart.value;
+    if (state.position) body.start = state.position;
+    renderRoute(await api.route(body));
+    setStatus('');
+  } catch (error) {
+    setStatus(error.message, true);
+  } finally {
+    state.planning = false;
+    els.btnRoute.disabled = false;
+  }
+}
+
+function closeRoute() {
+  els.route.hidden = true;
+  map.clearRoute();
 }
 
 /* ---------------- Geolocation ---------------- */
@@ -130,8 +297,10 @@ async function fetchSuggestions() {
 
   try {
     const { useLocation, ...prefs } = saved;
+    state.position = null;
     if (useLocation) {
       const position = await getPosition();
+      state.position = position;
       if (position) {
         prefs.position = position;
         map.showMe(position);
@@ -147,6 +316,8 @@ async function fetchSuggestions() {
     }
 
     state.activities = result.activities;
+    closeRoute();
+    els.routeControls.hidden = false;
     storage.addSeen(result.activities.map((a) => a.name));
     map.showActivities(result.activities);
     selectActivity(0);
@@ -210,6 +381,8 @@ async function init() {
   els.btnSuggest.addEventListener('click', fetchSuggestions);
   els.btnPrev.addEventListener('click', () => selectActivity(state.index - 1));
   els.btnNext.addEventListener('click', () => selectActivity(state.index + 1));
+  els.btnRoute.addEventListener('click', planRoute);
+  els.btnRouteClose.addEventListener('click', closeRoute);
 
   const splashDone = new Promise((resolve) => setTimeout(resolve, SPLASH_MS));
 

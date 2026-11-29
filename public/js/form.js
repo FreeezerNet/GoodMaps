@@ -4,6 +4,7 @@ const DEFAULTS = {
   city: 'Paris',
   accessibility: ['fauteuil'],
   interests: ['culture', 'patrimoine'],
+  sensory: [],
   company: 'seul',
   budget: 'moyen',
   duration: 'demi_journee',
@@ -55,9 +56,9 @@ export function fillForm(form, prefs) {
   form.elements.company.value = values.company;
   form.elements.budget.value = values.budget;
   form.elements.duration.value = values.duration;
-  for (const group of ['accessibility', 'interests']) {
+  for (const group of ['accessibility', 'interests', 'sensory']) {
     form.querySelectorAll(`input[name="${group}"]`).forEach((input) => {
-      input.checked = values[group].includes(input.value);
+      input.checked = (values[group] ?? []).includes(input.value);
     });
   }
 }
@@ -71,6 +72,7 @@ export function readForm(form) {
     city: form.elements.city.value.trim(),
     accessibility: checkedValues(form, 'accessibility'),
     interests: checkedValues(form, 'interests'),
+    sensory: checkedValues(form, 'sensory'),
     company: form.elements.company.value,
     budget: form.elements.budget.value,
     duration: form.elements.duration.value,

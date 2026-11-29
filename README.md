@@ -19,6 +19,7 @@ Bonus :
 - **Mémorisation** : les préférences sont enregistrées dans le navigateur (`localStorage`) et rechargées à la visite suivante.
 - **Recommandations** : « Nouvelles suggestions » exclut les lieux déjà proposés pour en découvrir d’autres.
 - **Géolocalisation** : suggestions proches de la position de l’utilisateur s’il l’autorise.
+- **Parcours sensoriel apaisé** : pour les personnes hypersensibles (TSA, TDAH…), un itinéraire qui évite d’enchaîner les lieux bruyants ou bondés, termine au calme, insère des pauses avant l’épuisement (jauge d’« énergie sensorielle »), respecte le temps disponible et donne pour chaque étape ce qu’il faut savoir (affluence, bruit, espace calme, heures calmes). Voir [`docs/sensory-route-planning.md`](docs/sensory-route-planning.md).
 - **Mode démo** : sans clé API, l’application fonctionne avec des données d’exemple (Paris).
 
 ## Stack
@@ -72,17 +73,19 @@ GoodMaps/
 │   ├── app.js                   # App Express : sécurité, routes, fichiers statiques, erreurs
 │   ├── config.js                # Configuration (variables d'environnement)
 │   ├── schemas.js               # Options du formulaire + schémas Zod (entrée / JSON IA)
-│   ├── routes/api.js            # /api/health, /api/options, /api/suggestions
+│   ├── routes/api.js            # /api/health, /api/options, /api/suggestions, /api/route
 │   └── services/
 │       ├── suggestionService.js # Choix IA / démo + nettoyage de la sortie
 │       ├── aiSuggestions.js     # Appel à Claude (sorties structurées)
+│       ├── sensoryRoute.js      # Planificateur de parcours sensoriel (déterministe, hors-ligne)
 │       └── mockSuggestions.js   # Données de démonstration
 ├── public/
 │   ├── index.html               # Les 3 écrans de la maquette
 │   ├── css/style.css
 │   ├── img/logo.svg
 │   └── js/                      # app.js (orchestration), api.js, map.js, form.js, storage.js
-├── tests/api.test.js
+├── docs/sensory-route-planning.md
+├── tests/                       # api.test.js, sensoryRoute.test.js
 └── .github/workflows/ci.yml
 ```
 
@@ -95,6 +98,7 @@ GoodMaps/
   "city": "Paris",
   "accessibility": ["fauteuil"],
   "interests": ["culture", "patrimoine"],
+  "sensory": ["bruit", "foule"],
   "company": "famille",
   "budget": "moyen",
   "duration": "demi_journee",
@@ -121,11 +125,22 @@ Réponse :
       "openingHours": "10h – 17h",
       "priceRange": "moyen",
       "bookingUrl": "https://www.operadeparis.fr/visites/palais-garnier",
-      "phone": "+33171252423"
+      "phone": "+33171252423",
+      "sensory": {
+        "noise": "modere", "crowd": "eleve", "light": "modere", "smell": "faible",
+        "quietSpace": "", "calmHours": "En semaine, dès l’ouverture"
+      }
     }
   ]
 }
 ```
+
+`POST /api/route` : calcule un parcours apaisé à partir des activités suggérées
+(sans appel à l’IA). Corps : `stops` (1 à 8 lieux avec `name`, `category`, `lat`, `lng`, `sensory`),
+`duration`, et en option `start`, `startTime` (`HH:MM`), `accessibility`, `sensory`
+(`bruit`, `foule`, `lumiere`, `odeurs`, `imprevus`). Réponse : `summary`, `steps`
+(`start` / `walk` / `break` / `visit`), `path`, `skipped`, `warnings`. Détails dans
+[`docs/sensory-route-planning.md`](docs/sensory-route-planning.md).
 
 Le JSON est garanti par les **sorties structurées** de l’API Claude (`output_config.format`
 généré depuis le schéma Zod), ce qui répond au POC « récupérer un JSON bien formaté ».

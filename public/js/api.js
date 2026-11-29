@@ -23,4 +23,5 @@ export const api = {
   health: () => request('/api/health'),
   options: () => request('/api/options'),
   suggestions: (prefs) => request('/api/suggestions', { method: 'POST', body: JSON.stringify(prefs) }),
+  route: (body) => request('/api/route', { method: 'POST', body: JSON.stringify(body) }),
 };

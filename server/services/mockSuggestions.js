@@ -1,7 +1,10 @@
 /**
  * Offline demo data (Paris), used when no ANTHROPIC_API_KEY is configured
  * or when SUGGESTION_MODE=mock. Lets the app run end-to-end without any API cost.
+ * Sensory profiles are indicative examples for the route planner demo.
  */
+import { sensoryLoad } from './sensoryRoute.js';
+
 const PARIS_CENTER = { lat: 48.8698, lng: 2.3319 };
 
 const ACTIVITIES = [
@@ -18,6 +21,7 @@ const ACTIVITIES = [
     priceRange: 'moyen',
     bookingUrl: 'https://www.operadeparis.fr/visites/palais-garnier',
     phone: '+33171252423',
+    sensory: { noise: 'modere', crowd: 'eleve', light: 'modere', smell: 'faible', quietSpace: '', calmHours: 'En semaine, dès l’ouverture' },
   },
   {
     name: 'Musée du Louvre',
@@ -32,6 +36,7 @@ const ACTIVITIES = [
     priceRange: 'moyen',
     bookingUrl: 'https://www.louvre.fr',
     phone: '+33140205050',
+    sensory: { noise: 'eleve', crowd: 'eleve', light: 'modere', smell: 'faible', quietSpace: '', calmHours: 'En semaine, dès l’ouverture' },
   },
   {
     name: "Musée d'Orsay",
@@ -46,6 +51,7 @@ const ACTIVITIES = [
     priceRange: 'moyen',
     bookingUrl: 'https://www.musee-orsay.fr',
     phone: '+33140494814',
+    sensory: { noise: 'modere', crowd: 'eleve', light: 'modere', smell: 'faible', quietSpace: '', calmHours: 'En semaine, dès l’ouverture' },
   },
   {
     name: 'Jardin des Tuileries',
@@ -59,6 +65,7 @@ const ACTIVITIES = [
     priceRange: 'gratuit',
     bookingUrl: '',
     phone: '',
+    sensory: { noise: 'faible', crowd: 'modere', light: 'modere', smell: 'faible', quietSpace: 'allées latérales ombragées, côté rue de Rivoli', calmHours: 'Tôt le matin' },
   },
   {
     name: 'Jardin du Luxembourg',
@@ -72,6 +79,7 @@ const ACTIVITIES = [
     priceRange: 'gratuit',
     bookingUrl: '',
     phone: '',
+    sensory: { noise: 'faible', crowd: 'modere', light: 'faible', smell: 'faible', quietSpace: 'chaises en libre accès dans les allées latérales', calmHours: 'Tôt le matin, en semaine' },
   },
   {
     name: 'Musée du quai Branly – Jacques Chirac',
@@ -85,6 +93,7 @@ const ACTIVITIES = [
     priceRange: 'petit',
     bookingUrl: 'https://www.quaibranly.fr',
     phone: '',
+    sensory: { noise: 'faible', crowd: 'modere', light: 'faible', smell: 'faible', quietSpace: 'jardin du musée', calmHours: 'En semaine, en fin de matinée' },
   },
   {
     name: 'Philharmonie de Paris',
@@ -98,6 +107,7 @@ const ACTIVITIES = [
     priceRange: 'moyen',
     bookingUrl: 'https://philharmoniedeparis.fr',
     phone: '',
+    sensory: { noise: 'eleve', crowd: 'eleve', light: 'modere', smell: 'faible', quietSpace: '', calmHours: 'Hors soirs de concert' },
   },
   {
     name: 'Galeries Lafayette Haussmann',
@@ -111,6 +121,7 @@ const ACTIVITIES = [
     priceRange: 'gratuit',
     bookingUrl: 'https://haussmann.galerieslafayette.com',
     phone: '',
+    sensory: { noise: 'eleve', crowd: 'eleve', light: 'eleve', smell: 'eleve', quietSpace: 'terrasse panoramique (hors affluence)', calmHours: 'En semaine, à l’ouverture' },
   },
   {
     name: 'Cité des sciences et de l’industrie',
@@ -124,6 +135,7 @@ const ACTIVITIES = [
     priceRange: 'petit',
     bookingUrl: 'https://www.cite-sciences.fr',
     phone: '',
+    sensory: { noise: 'eleve', crowd: 'eleve', light: 'eleve', smell: 'faible', quietSpace: '', calmHours: 'En semaine, hors vacances scolaires' },
   },
 ];
 
@@ -141,6 +153,8 @@ export function getMockSuggestions(prefs) {
     .map((a) => {
       let score = prefs.interests.includes(a.category) ? 2 : 0;
       if (BUDGET_ORDER.indexOf(a.priceRange) <= maxBudget) score += 1;
+      // Sensory sensitivities: favour calmer places (small tie-breaker, interests still win).
+      if (prefs.sensory?.length) score -= sensoryLoad(a.sensory, prefs.sensory).load / 20;
       return { a, score };
     })
     .sort((x, y) => y.score - x.score)

@@ -67,6 +67,7 @@
             </div>
             <p id="card-desc" class="card__desc"></p>
             <ul id="card-tags" class="tags" aria-label="Accessibilité"></ul>
+            <dl id="card-sensory" class="sensory" aria-label="Ambiance sensorielle"></dl>
             <p id="card-hours" class="card__hours"></p>
             <p id="card-address" class="card__address"></p>
             <div class="card__actions">
@@ -85,6 +86,33 @@
             </div>
             <p id="card-counter" class="card__counter"></p>
           </article>
+
+          <div id="route-controls" class="route-controls" hidden>
+            <label for="route-start" class="route-controls__label">Départ à</label>
+            <input id="route-start" class="input input--time" type="time" value="10:00" />
+            <button id="btn-route" class="btn btn--calm" type="button">Planifier un parcours apaisé</button>
+          </div>
+
+          <section id="route" class="route" hidden aria-labelledby="route-title">
+            <div class="route__head">
+              <h2 id="route-title" class="route__title">Votre parcours apaisé</h2>
+              <button id="btn-route-close" class="nav-btn" type="button" aria-label="Fermer le parcours">×</button>
+            </div>
+            <p id="route-summary" class="route__summary"></p>
+            <div class="energy">
+              <p class="energy__label">
+                <span id="energy-label">Énergie sensorielle en fin de parcours</span>
+                <span id="energy-value" class="energy__value" aria-hidden="true"></span>
+              </p>
+              <div class="energy__track" role="meter" aria-labelledby="energy-label" aria-valuemin="0"
+                aria-valuemax="100" id="energy-meter">
+                <div class="energy__fill" id="energy-fill"></div>
+              </div>
+            </div>
+            <ul id="route-warnings" class="route__warnings"></ul>
+            <ol id="route-steps" class="steps"></ol>
+            <p id="route-disclaimer" class="muted route__disclaimer"></p>
+          </section>
 
           <p class="disclaimer">
             L’IA peut faire des erreurs. Envisagez de vérifier les informations importantes.
@@ -114,6 +142,12 @@
           <fieldset class="field">
             <legend class="field__label">Besoins d’accessibilité</legend>
             <div class="chips" data-group="accessibility"></div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field__label">Sensibilités sensorielles <span class="optional">(facultatif)</span></legend>
+            <p class="field__hint">Pour des parcours plus calmes et prévisibles.</p>
+            <div class="chips" data-group="sensory"></div>
           </fieldset>
 
           <fieldset class="field">

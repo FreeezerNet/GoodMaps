@@ -27,10 +27,12 @@ export function createMap(elementId, { onSelect }) {
 
   let markers = [];
   let meMarker = null;
+  let routeLayer = null;
 
   return {
     /** Replaces every pin with the given activities and fits the view. */
     showActivities(activities) {
+      this.clearRoute();
       markers.forEach((m) => m.remove());
       markers = activities.map((activity, index) => {
         const marker = L.marker([activity.lat, activity.lng], {
@@ -70,6 +72,47 @@ export function createMap(elementId, { onSelect }) {
       } else {
         meMarker.setLatLng(latLng);
       }
+    },
+
+    /**
+     * Draws the sensory route: a calm dashed line, the visit order on each pin,
+     * and a pause marker for every planned break.
+     */
+    showRoute(route) {
+      this.clearRoute();
+      map.invalidateSize();
+      routeLayer = L.layerGroup().addTo(map);
+      L.polyline(route.path, { className: 'route-line', interactive: false }).addTo(routeLayer);
+
+      let order = 0;
+      for (const step of route.steps) {
+        if (step.type === 'visit') {
+          order += 1;
+          L.marker([step.lat, step.lng], {
+            icon: L.divIcon({ className: `route-num route-num--${step.level}`, html: String(order), iconSize: [22, 22], iconAnchor: [11, 56] }),
+            interactive: false,
+            keyboard: false,
+            zIndexOffset: 2000,
+          }).addTo(routeLayer);
+          markers[step.index]?.setOpacity(1);
+        } else if (step.type === 'break') {
+          L.marker([step.lat, step.lng], {
+            icon: L.divIcon({ className: 'route-pause', html: 'II', iconSize: [20, 20], iconAnchor: [-6, 26] }),
+            title: 'Pause au calme',
+            interactive: false,
+          }).addTo(routeLayer);
+        }
+      }
+      // Places that were left out of the route are dimmed.
+      const kept = new Set(route.steps.filter((s) => s.type === 'visit').map((s) => s.index));
+      markers.forEach((m, i) => m.setOpacity(kept.has(i) ? 1 : 0.35));
+      map.fitBounds(L.latLngBounds(route.path), { padding: [40, 40], maxZoom: 15 });
+    },
+
+    clearRoute() {
+      routeLayer?.remove();
+      routeLayer = null;
+      markers.forEach((m) => m.setOpacity(1));
     },
 
     setCenter(center, zoom = 13) {
