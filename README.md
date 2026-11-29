@@ -56,6 +56,14 @@ Scripts disponibles :
 | `npm run dev` | Lance le serveur avec rechargement automatique |
 | `npm test` | Lance les tests (toujours en mode démo, sans appel payant) |
 
+### Aperçu statique (sans serveur)
+
+`npm run build:preview` génère `dist-preview/` : le vrai front-end, plus `preview/preview-api.js` qui
+répond aux appels `/api/*` directement dans le navigateur avec la logique du mode démo (suggestions,
+parcours apaisé, traductions, scan de photo en analyse de pixels). À ouvrir avec n’importe quel
+serveur de fichiers statiques. `page.html` est la même page sans squelette HTML, pour les hôtes qui en
+ajoutent un.
+
 ### Variables d’environnement
 
 | Variable | Défaut | Rôle |
