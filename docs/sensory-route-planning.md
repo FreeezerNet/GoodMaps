@@ -126,9 +126,27 @@ user's start position, the end-to-end API, and input rejection. `npm test` runs 
 - Calm hours are advice; the planner does not yet schedule visits *at* those hours or check opening hours.
 - Energy constants are heuristics, not personalised.
 
+## 7b. Room scan (implemented)
+
+`POST /api/scan` analyses a photo of a place (code in `server/services/scan/`, ported from
+[Sensory-Safe Scanner](https://github.com/AsmaShoukat8/Sensory-safe) by Asma Shoukat and Mariam Azeem,
+with their permission). Pixel maths, offline, finds harsh lighting and glare, clutter, repeating
+patterns and strong colours, and the calmest area of the photo. In AI mode, Claude counts people and
+objects and names patterns (Gemini in the original). Factors are weighted by the user's sensitivities
+(`lumiere`, `foule`, plus the new `motifs`, `desordre`, `couleurs`), and all text is in fr/en/ga.
+"Use this scan for my route" replaces the place's `light` (and `crowd`) level with the measured one,
+shown as *measured* on the card. Photos are processed in memory and never stored. A photo cannot show
+sound, smell or flicker; the UI says so.
+
 ## 8. Roadmap
 
 ### Phase 2 — Real, quieter streets
+Recommended engine: **openrouteservice** (wheelchair profile with kerb/incline/surface limits and
+built-in *quiet* and *green* weightings for walking), self-hosted with Docker on Irish OSM data or via
+its API. Alternative: **GraphHopper** with custom models. The old openrouteservice-app and
+graphhopper-maps front ends are not needed: Good Maps keeps its own map and calls the router from
+the server. (FAR Planner was reviewed and is for robots, not street routing.)
+
 - Street routing via a self-hosted **OSRM** or **openrouteservice** (`foot-walking` and `wheelchair`
   profiles), behind a server proxy so the CSP stays `connect-src 'self'`.
 - **Quiet-street weighting**: penalise edges near primary roads, OSM `highway=primary|trunk`, markets,
@@ -138,6 +156,8 @@ user's start position, the end-to-end API, and input rejection. `npm test` runs 
   open to visitors) instead of generic advice.
 
 ### Phase 3 — Time-aware and personal
+- Store scan scores and on-device noise measurements (number only, never audio or photos) per place,
+  and show them as a measured-intensity layer on the map once there is enough data.
 - Schedule each visit inside its calm hours and opening hours (time-window optimisation).
 - Personal sensory profile: let users tune weights and energy (e.g. "I need a break every hour") and
   learn from feedback ("this place was too loud").

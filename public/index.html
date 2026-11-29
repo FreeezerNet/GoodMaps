@@ -84,6 +84,9 @@
                 <span class="action__text" data-i18n="card.call">Appelez maintenant</span>
               </a>
             </div>
+            <button id="btn-scan" class="btn btn--ghost btn--block btn--scan" type="button" data-i18n="scan.open">
+              Scanner ce lieu
+            </button>
             <p id="card-counter" class="card__counter"></p>
           </article>
 
@@ -185,7 +188,49 @@
       </dialog>
 
       <!-- Info dialog -->
-      <dialog id="info-dialog" class="dialog" aria-labelledby="info-title">
+      <!-- Room scan (ported from Sensory-Safe Scanner) -->
+      <dialog id="scan-dialog" class="dialog" aria-labelledby="scan-title">
+        <div class="dialog__body">
+          <button type="button" class="dialog__close" data-close aria-label="Fermer" data-i18n-aria="aria.close">×</button>
+          <h2 id="scan-title" class="dialog__title" data-i18n="scan.title">Scanner un lieu</h2>
+          <p id="scan-place" class="scan__place"></p>
+          <p class="dialog__intro" data-i18n="scan.intro">
+            Prenez en photo l’endroit où vous êtes : Good Maps repère la lumière, les motifs, l’encombrement et
+            les couleurs, puis vous indique la zone la plus calme.
+          </p>
+          <label class="btn btn--calm btn--block scan__pick">
+            <span data-i18n="scan.pick">Prendre ou choisir une photo</span>
+            <input id="scan-file" type="file" accept="image/*" capture="environment" />
+          </label>
+          <p id="scan-privacy" class="muted scan__privacy"></p>
+          <p id="scan-status" class="status" role="status" aria-live="polite"></p>
+
+          <section id="scan-result" class="scan" hidden>
+            <figure class="scan__photo">
+              <img id="scan-img" alt="" />
+              <div id="scan-overlay" class="scan__overlay" aria-hidden="true"></div>
+            </figure>
+            <div class="scan__score">
+              <p class="scan__gauge"><strong id="scan-score"></strong> <span data-i18n="scan.outOf">sur 100</span></p>
+              <p id="scan-label" class="scan__label"></p>
+            </div>
+            <p id="scan-summary" class="scan__summary"></p>
+            <ul id="scan-factors" class="scan__factors"></ul>
+            <h3 class="scan__h" data-i18n="scan.calmest">Zone la plus calme</h3>
+            <p id="scan-calmest" class="scan__text"></p>
+            <h3 class="scan__h" data-i18n="scan.fixes">Astuces rapides</h3>
+            <ul id="scan-fixes" class="scan__fixes"></ul>
+            <ul id="scan-warnings" class="route__warnings"></ul>
+            <button id="btn-scan-apply" class="btn btn--primary btn--block" type="button" data-i18n="scan.apply">
+              Utiliser ce scan pour mon parcours
+            </button>
+            <p id="scan-applied" class="muted" role="status"></p>
+            <p id="scan-disclaimer" class="muted"></p>
+          </section>
+        </div>
+      </dialog>
+
+            <dialog id="info-dialog" class="dialog" aria-labelledby="info-title">
         <div class="dialog__body">
           <button type="button" class="dialog__close" data-close aria-label="Fermer" data-i18n-aria="aria.close">×</button>
           <h2 id="info-title" class="dialog__title">Good Maps</h2>

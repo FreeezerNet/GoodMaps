@@ -24,7 +24,8 @@ export function createApp() {
           scriptSrc: ["'self'"],
           styleSrc: ["'self'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-          imgSrc: ["'self'", 'data:', 'https://tile.openstreetmap.org'],
+          // blob: shows the user's own photo (room scan) before and after analysis.
+          imgSrc: ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org'],
           connectSrc: ["'self'"],
         },
       },

@@ -21,7 +21,7 @@ export const preferencesSchema = z
       .regex(/^[\p{L}\p{M}0-9 '’,.-]+$/u, 'Caractères non autorisés dans la ville'),
     accessibility: z.array(z.enum(keysOf(OPTIONS.accessibility))).min(1).max(8),
     interests: z.array(z.enum(keysOf(OPTIONS.interests))).min(1).max(8),
-    sensory: z.array(z.enum(keysOf(OPTIONS.sensory))).max(5).optional(),
+    sensory: z.array(z.enum(keysOf(OPTIONS.sensory))).max(8).optional(),
     company: z.enum(keysOf(OPTIONS.company)),
     budget: z.enum(keysOf(OPTIONS.budget)),
     duration: z.enum(keysOf(OPTIONS.duration)),
@@ -115,8 +115,17 @@ export const routeRequestSchema = z
       .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure au format HH:MM')
       .optional(),
     accessibility: z.array(z.enum(keysOf(OPTIONS.accessibility))).max(8).optional(),
-    sensory: z.array(z.enum(keysOf(OPTIONS.sensory))).max(5).optional(),
+    sensory: z.array(z.enum(keysOf(OPTIONS.sensory))).max(8).optional(),
     duration: z.enum(keysOf(OPTIONS.duration)),
     lang: z.enum(LANGS).optional(),
+  })
+  .strict();
+
+/** Text fields sent with a room-scan photo (multipart form). */
+export const scanFieldsSchema = z
+  .object({
+    lang: z.enum(LANGS).optional(),
+    sensory: z.array(z.enum(keysOf(OPTIONS.sensory))).max(8).optional(),
+    sensitivity: z.enum(['low', 'medium', 'high']).optional(),
   })
   .strict();

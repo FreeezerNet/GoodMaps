@@ -3,6 +3,7 @@ import { storage } from './storage.js';
 import { createMap } from './map.js';
 import { buildForm, fillForm, formValues, readForm } from './form.js';
 import { applyStatic, getLang, locale, setLang, t } from './i18n.js';
+import { createScanner } from './scan.js';
 
 const SPLASH_MS = 1600;
 const $ = (id) => document.getElementById(id);
@@ -32,6 +33,7 @@ const els = {
   btnPrev: $('btn-prev'),
   btnNext: $('btn-next'),
   cardSensory: $('card-sensory'),
+  btnScan: $('btn-scan'),
   routeControls: $('route-controls'),
   routeStart: $('route-start'),
   btnRoute: $('btn-route'),
@@ -60,6 +62,30 @@ const state = {
 };
 
 const map = createMap('map', { onSelect: selectActivity });
+
+const UNKNOWN_PROFILE = { noise: 'modere', crowd: 'modere', light: 'modere', smell: 'modere', quietSpace: '', calmHours: '' };
+/** Sensory dimension of the planner <- key of the scan's suggested profile. */
+const SCAN_TO_PROFILE = { light: 'light', crowd: 'crowd' };
+
+const scanner = createScanner({
+  getPrefs: () => storage.getPrefs(),
+  getMode: () => state.mode,
+  // Replaces the AI estimate with what the photo measured, for the place on the card.
+  onApply(profile) {
+    const activity = state.activities[state.index];
+    if (!activity) return null;
+    activity.sensory = { ...UNKNOWN_PROFILE, ...activity.sensory };
+    activity.measured = new Set(activity.measured);
+    for (const [from, to] of Object.entries(SCAN_TO_PROFILE)) {
+      if (profile[from]) {
+        activity.sensory[to] = profile[from];
+        activity.measured.add(to);
+      }
+    }
+    renderSensory(activity);
+    return activity.name;
+  },
+});
 
 /* ---------------- UI helpers ---------------- */
 
@@ -110,7 +136,7 @@ function selectActivity(index) {
       return li;
     }),
   );
-  renderSensory(activity.sensory);
+  renderSensory(activity);
   els.cardHours.textContent = activity.openingHours ? t('card.hours', activity.openingHours) : '';
   els.cardAddress.textContent = activity.address;
   setLink(els.cardBook, activity.bookingUrl);
@@ -124,7 +150,8 @@ function selectActivity(index) {
   map.select(index);
 }
 
-function renderSensory(sensory) {
+function renderSensory(activity) {
+  const { sensory } = activity;
   if (!sensory) {
     els.cardSensory.replaceChildren();
     return;
@@ -143,6 +170,7 @@ function renderSensory(sensory) {
       dots.setAttribute('aria-hidden', 'true');
       dots.textContent = '●'.repeat(LEVEL_DOTS[level]) + '○'.repeat(3 - LEVEL_DOTS[level]);
       dd.append(dots, ` ${t(`level.${level}`)}`);
+      if (activity.measured?.has(key)) dd.append(' ', el('span', 'measured', t('scan.measured')));
       row.append(dt, dd);
       return row;
     }),
@@ -393,6 +421,7 @@ async function changeLang(lang) {
     select.value = lang;
   });
   showMode();
+  scanner.refresh();
   if (!state.loading) setLoading(false);
 
   // Rebuild the form choices in the new language, keeping what the user already ticked.
@@ -426,6 +455,7 @@ async function init() {
   els.btnNext.addEventListener('click', () => selectActivity(state.index + 1));
   els.btnRoute.addEventListener('click', planRoute);
   els.btnRouteClose.addEventListener('click', closeRoute);
+  els.btnScan.addEventListener('click', () => scanner.open(state.activities[state.index]?.name ?? ''));
 
   const splashDone = new Promise((resolve) => setTimeout(resolve, SPLASH_MS));
 

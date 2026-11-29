@@ -20,6 +20,7 @@ Bonus :
 - **Recommandations** : « Nouvelles suggestions » exclut les lieux déjà proposés pour en découvrir d’autres.
 - **Géolocalisation** : suggestions proches de la position de l’utilisateur s’il l’autorise.
 - **Parcours sensoriel apaisé** : pour les personnes hypersensibles (TSA, TDAH…), un itinéraire qui évite d’enchaîner les lieux bruyants ou bondés, termine au calme, insère des pauses avant l’épuisement (jauge d’« énergie sensorielle »), respecte le temps disponible et donne pour chaque étape ce qu’il faut savoir (affluence, bruit, espace calme, heures calmes). Voir [`docs/sensory-route-planning.md`](docs/sensory-route-planning.md).
+- **Scanner un lieu** : depuis la fiche d’une activité, une photo du lieu donne un score de calme (0–100), repère sur l’image l’éclairage agressif, l’encombrement, les motifs, les couleurs vives (et la foule en mode IA), indique la zone la plus calme et des astuces rapides. Le résultat peut remplacer l’estimation de l’IA pour la lumière (et la foule) du lieu dans le parcours apaisé. La photo est analysée en mémoire et jamais enregistrée. Analyse d’image reprise de [Sensory-Safe Scanner](https://github.com/AsmaShoukat8/Sensory-safe) (Asma Shoukat, Mariam Azeem), avec l’autorisation des autrices ; Claude remplace Gemini pour compter les personnes.
 - **Trois langues** : français, anglais et irlandais (Gaeilge). Sélecteur dans le formulaire et dans « À propos » ; langue du navigateur par défaut. L’interface, les choix du formulaire, les conseils du parcours, les erreurs, les données démo et les réponses de Claude suivent la langue choisie (champ `lang` : `fr`, `en`, `ga`).
 - **Mode démo** : sans clé API, l’application fonctionne avec des données d’exemple (Paris).
 
@@ -75,11 +76,12 @@ GoodMaps/
 │   ├── config.js                # Configuration (variables d'environnement)
 │   ├── i18n.js                  # Traductions serveur (fr / en / ga)
 │   ├── schemas.js               # Options du formulaire + schémas Zod (entrée / JSON IA)
-│   ├── routes/api.js            # /api/health, /api/options, /api/suggestions, /api/route
+│   ├── routes/api.js            # /api/health, /api/options, /api/suggestions, /api/route, /api/scan
 │   └── services/
 │       ├── suggestionService.js # Choix IA / démo + nettoyage de la sortie
 │       ├── aiSuggestions.js     # Appel à Claude (sorties structurées)
 │       ├── sensoryRoute.js      # Planificateur de parcours sensoriel (déterministe, hors-ligne)
+│       └── scan/                # Analyse de photo (d'après Sensory-Safe Scanner)
 │       └── mockSuggestions.js   # Données de démonstration
 ├── public/
 │   ├── index.html               # Les 3 écrans de la maquette
@@ -87,7 +89,7 @@ GoodMaps/
 │   ├── img/logo.svg
 │   └── js/                      # app.js (orchestration), api.js, map.js, form.js, storage.js, i18n.js
 ├── docs/sensory-route-planning.md
-├── tests/                       # api.test.js, sensoryRoute.test.js
+├── tests/                       # api.test.js, sensoryRoute.test.js, scan.test.js, fixtures/
 └── .github/workflows/ci.yml
 ```
 
@@ -143,6 +145,12 @@ Réponse :
 (`bruit`, `foule`, `lumiere`, `odeurs`, `imprevus`). Réponse : `summary`, `steps`
 (`start` / `walk` / `break` / `visit`), `path`, `skipped`, `warnings`. Détails dans
 [`docs/sensory-route-planning.md`](docs/sensory-route-planning.md).
+
+`POST /api/scan` (multipart) : champ `image` (photo, 12 Mo max), et en option `lang`,
+`sensory` (tableau JSON des sensibilités) et `sensitivity` (`low`, `medium`, `high`).
+Réponse : `calmScore`, `level`/`label`, `summary`, `factors[]` (`key`, `name`, `score`, `note`,
+`spots` en % de l’image), `calmestArea`, `quickFixes`, `suggestedProfile` (`light`, et `crowd` en mode IA),
+`warnings`, `disclaimer`.
 
 Le JSON est garanti par les **sorties structurées** de l’API Claude (`output_config.format`
 généré depuis le schéma Zod), ce qui répond au POC « récupérer un JSON bien formaté ».

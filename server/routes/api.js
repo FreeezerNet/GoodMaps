@@ -1,7 +1,11 @@
 import { Router } from 'express';
+import multer from 'multer';
 import rateLimit from 'express-rate-limit';
 import config, { useAi } from '../config.js';
-import { preferencesSchema, routeRequestSchema } from '../schemas.js';
+import { preferencesSchema, routeRequestSchema, scanFieldsSchema } from '../schemas.js';
+import { analyzeBuffer, triggersFromSensory } from '../services/scan/analyze.js';
+import { ScanError } from '../services/scan/imageStats.js';
+import { scanErrorText } from '../services/scan/text.js';
 import { getSuggestions } from '../services/suggestionService.js';
 import { SuggestionError } from '../services/aiSuggestions.js';
 import { planSensoryRoute } from '../services/sensoryRoute.js';
@@ -68,6 +72,69 @@ router.post('/route', routeLimiter, (req, res) => {
   const parsed = routeRequestSchema.safeParse(req.body);
   if (!parsed.success) return invalid(req, res, parsed.error);
   return res.json(planSensoryRoute(parsed.data));
+});
+
+/* ---------------- Room scan (ported from Sensory-Safe Scanner) ---------------- */
+
+const SCAN_MAX_MB = 12;
+
+// Photos stay in memory only: never written to disk or logged.
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: SCAN_MAX_MB * 1024 * 1024, files: 1, fields: 5, fieldSize: 2048 },
+  fileFilter: (_req, file, cb) =>
+    file.mimetype.startsWith('image/') ? cb(null, true) : cb(new ScanError(415, 'notImage')),
+});
+
+// Image analysis is CPU-heavy (and may call Claude): throttle like suggestions.
+const scanLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: config.rateLimitPerMinute,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: (req) => ({ error: errorText(req.query.lang, 'rateLimit') }),
+});
+
+/** Parses the multipart text fields; `sensory` arrives as a JSON string. */
+function scanFields(body = {}) {
+  let sensory;
+  if (body.sensory !== undefined) {
+    try {
+      sensory = JSON.parse(body.sensory);
+    } catch {
+      sensory = body.sensory;
+    }
+  }
+  return scanFieldsSchema.safeParse({
+    ...(body.lang !== undefined && { lang: body.lang }),
+    ...(sensory !== undefined && { sensory }),
+    ...(body.sensitivity !== undefined && { sensitivity: body.sensitivity }),
+  });
+}
+
+router.post('/scan', scanLimiter, (req, res, next) => {
+  upload.single('image')(req, res, async (uploadError) => {
+    const lang = pickLang(req.body?.lang ?? req.query.lang);
+    const fail = (status, code, ...args) => res.status(status).json({ error: scanErrorText(lang, code, ...args) });
+    try {
+      if (uploadError instanceof multer.MulterError) {
+        return uploadError.code === 'LIMIT_FILE_SIZE' ? fail(413, 'tooLarge', SCAN_MAX_MB) : fail(400, 'badField');
+      }
+      if (uploadError) throw uploadError;
+      if (!req.file) return fail(400, 'noImage');
+      const fields = scanFields(req.body);
+      if (!fields.success) return fail(400, 'badField');
+      const result = await analyzeBuffer(req.file.buffer, {
+        triggers: triggersFromSensory(fields.data.sensory),
+        sensitivity: fields.data.sensitivity ?? 'medium',
+        lang,
+      });
+      return res.json(result);
+    } catch (error) {
+      if (error instanceof ScanError) return fail(error.status, error.code, ...error.args);
+      return next(error);
+    }
+  });
 });
 
 export default router;
