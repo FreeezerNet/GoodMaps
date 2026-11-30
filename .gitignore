@@ -3,4 +3,5 @@ node_modules/
 *.log
 .DS_Store
 coverage/
-.claude/dist-preview/
+.claude/
+dist-preview/
