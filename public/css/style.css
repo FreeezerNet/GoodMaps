@@ -1,5 +1,8 @@
 /* Places.ie — design tokens: deep green and warm gold (contrast-checked, WCAG AA), Montserrat. */
 :root {
+  /* Light-only palette: stop dark-mode browsers/hosts from applying their own dark defaults
+     (white text on our light fields, black dialogs). */
+  color-scheme: light;
   --brand: #0a5c3c;
   --brand-dark: #074430;
   --gold: #a07c2c; /* large text and graphics only (3.9:1 on white) */
@@ -465,6 +468,8 @@ svg .fill {
 /* ---------- 2. Dialogs ---------- */
 .dialog {
   width: min(calc(var(--app-width) - 32px), calc(100vw - 32px));
+  background: var(--bg);
+  color: var(--text);
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
@@ -531,7 +536,13 @@ svg .fill {
   border: 0;
   border-radius: 999px;
   background: var(--field);
+  color: var(--text);
   font-size: 0.9rem;
+}
+
+select.input option {
+  background: #fff;
+  color: var(--text);
 }
 
 select.input {
