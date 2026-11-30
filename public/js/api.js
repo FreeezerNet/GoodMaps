@@ -1,4 +1,4 @@
-/** Thin wrapper around the Good Maps back-end. */
+/** Thin wrapper around the Places.ie back-end. */
 import { getLang, t } from './i18n.js';
 
 async function request(path, options = {}) {

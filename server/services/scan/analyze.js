@@ -1,6 +1,6 @@
 // Ported from Sensory-Safe Scanner (https://github.com/AsmaShoukat8/Sensory-safe),
 // by Asma Shoukat and Mariam Azeem, used with the authors' permission.
-// Changes for Good Maps: Claude vision instead of Gemini, translated output (fr/en/ga),
+// Changes for Places.ie: Claude vision instead of Gemini, translated output (fr/en/ga),
 // and suggested sensory levels so a scan can update a place's profile for the route planner.
 //
 // Server entry point: image buffer in -> scan report out.

@@ -1,6 +1,6 @@
 // Ported from Sensory-Safe Scanner (https://github.com/AsmaShoukat8/Sensory-safe),
 // by Asma Shoukat and Mariam Azeem, used with the authors' permission.
-// Changes for Good Maps: notes are returned as { key, args } so they can be translated
+// Changes for Places.ie: notes are returned as { key, args } so they can be translated
 // (see scan/text.js), positions are language-neutral keys, factors carry a stable `key`.
 //
 // Turns raw image statistics (+ optional vision-model output) into the five factors.

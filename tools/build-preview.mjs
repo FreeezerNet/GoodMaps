@@ -1,5 +1,5 @@
 /**
- * Builds a static, server-free preview of Good Maps into dist-preview/:
+ * Builds a static, server-free preview of Places.ie into dist-preview/:
  * the real front end + preview/preview-api.js, which answers /api/* in the browser
  * with the demo logic (suggestions, sensory route, translations, room scan).
  *
@@ -64,7 +64,7 @@ const body = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
 const fragment = head
   .replace(/\s*<meta charset="utf-8" \/>/, '')
   .replace(/\s*<meta name="viewport"[^>]*\/>/, '')
-  .replace('<title>Good Maps</title>', '<title>Good Maps Preview</title>');
+  .replace('<title>Places.ie</title>', '<title>Places.ie Preview</title>');
 // Artifact hosts allow scripts only from public CDNs (pinned, same version as package.json).
 const fragmentBody = body.replace(
   'src="vendor/leaflet.js"',

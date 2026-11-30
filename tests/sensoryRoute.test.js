@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 process.env.SUGGESTION_MODE = 'mock';
 process.env.ANTHROPIC_API_KEY = '';
+process.env.ROUTING_MODE = 'estimate'; // never call openrouteservice from tests
 
 const { default: request } = await import('supertest');
 const { createApp } = await import('../server/app.js');

@@ -163,6 +163,12 @@ export const PLANNER_TEXT = {
     lowEnergy: 'Journée chargée : gardez une solution pour rentrer plus tôt (taxi, transport calme).',
     uncertain: 'Certaines ambiances sensorielles ne sont pas renseignées.',
     disclaimer: 'Distances estimées à vol d’oiseau (×1,3) et ambiances sensorielles indicatives : vérifiez auprès des lieux.',
+    disclaimerQuiet:
+      'Itinéraires à pied openrouteservice privilégiant les rues calmes et vertes ; ambiances sensorielles indicatives : vérifiez auprès des lieux.',
+    disclaimerWheelchair:
+      'Itinéraires fauteuil roulant openrouteservice (pentes jusqu’à 6 %, bordures jusqu’à 6 cm, d’après OpenStreetMap) ; ambiances sensorielles indicatives : vérifiez auprès des lieux.',
+    routingFailed: 'Itinéraires réels indisponibles pour le moment : distances estimées à vol d’oiseau.',
+    routingPartial: 'Certains trajets n’ont pas pu être calculés sur les rues : ils sont estimés.',
   },
   en: {
     levels: { calm: 'calm', moderate: 'moderate', intense: 'intense' },
@@ -188,6 +194,12 @@ export const PLANNER_TEXT = {
     lowEnergy: 'Busy day: keep a way to get home early (taxi, quiet transport).',
     uncertain: 'Some sensory environments are not known.',
     disclaimer: 'Distances are straight-line estimates (×1.3) and sensory levels are indicative: check with each venue.',
+    disclaimerQuiet:
+      'Walking routes from openrouteservice, favouring quiet and green streets; sensory levels are indicative: check with each venue.',
+    disclaimerWheelchair:
+      'Wheelchair routes from openrouteservice (slopes up to 6%, kerbs up to 6 cm, based on OpenStreetMap data); sensory levels are indicative: check with each venue.',
+    routingFailed: 'Street routes are unavailable right now: distances are straight-line estimates.',
+    routingPartial: 'Some legs could not be routed on streets, so they are estimated.',
   },
   ga: {
     levels: { calm: 'ciúin', moderate: 'measartha', intense: 'dian' },
@@ -215,6 +227,12 @@ export const PLANNER_TEXT = {
     uncertain: 'Níl eolas ar roinnt timpeallachtaí céadfacha.',
     disclaimer:
       'Meastacháin i líne dhíreach (×1.3) iad na faid agus níl sna leibhéil chéadfacha ach treoir: déan seiceáil le gach ionad.',
+    disclaimerQuiet:
+      'Bealaí siúil ó openrouteservice, a thugann tosaíocht do shráideanna ciúine agus glasa; níl sna leibhéil chéadfacha ach treoir: déan seiceáil le gach ionad.',
+    disclaimerWheelchair:
+      'Bealaí cathaoir rothaí ó openrouteservice (fánaí suas le 6%, colbhaí suas le 6 cm, bunaithe ar shonraí OpenStreetMap); níl sna leibhéil chéadfacha ach treoir: déan seiceáil le gach ionad.',
+    routingFailed: 'Níl bealaí sráide ar fáil faoi láthair: meastacháin i líne dhíreach iad na faid.',
+    routingPartial: 'Níorbh fhéidir bealach sráide a fháil do roinnt cosanna, mar sin is meastacháin iad.',
   },
 };
 

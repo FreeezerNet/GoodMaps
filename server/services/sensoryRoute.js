@@ -95,9 +95,20 @@ function speedFor(accessibility = []) {
   return Math.min(SPEED_KMH.default, ...accessibility.map((need) => SPEED_KMH[need] ?? SPEED_KMH.default));
 }
 
-function legOf(from, to, speedKmh) {
-  const km = haversineKm(from, to) * DETOUR_FACTOR;
-  return { km, minutes: Math.max(1, Math.round((km / speedKmh) * 60)) };
+/**
+ * One walking/rolling leg. `streets` (optional) gives real street distances and shapes,
+ * e.g. from openrouteservice; without it, straight line × DETOUR_FACTOR.
+ */
+function legOf(from, to, speedKmh, streets) {
+  const real = streets?.km(from, to);
+  const km = Number.isFinite(real) ? real : haversineKm(from, to) * DETOUR_FACTOR;
+  const geometry = streets?.geometry(from, to);
+  return {
+    km,
+    minutes: Math.max(1, Math.round((km / speedKmh) * 60)),
+    estimated: !Number.isFinite(real),
+    ...(geometry && { geometry }),
+  };
 }
 
 function toMinutes(hhmm) {
@@ -172,15 +183,15 @@ function orderCost(order, legs, backToBackPenalty) {
 }
 
 /** Best order for the given stops, starting at `origin` (or the first stop if none). */
-function bestOrder(stops, origin, speedKmh, sensitive) {
+function bestOrder(stops, origin, speedKmh, sensitive, streets) {
   const penalty = sensitive ? BACK_TO_BACK_PENALTY_SENSITIVE : BACK_TO_BACK_PENALTY;
   let best = null;
   const candidates =
-    stops.length <= MAX_PERMUTATION_STOPS ? permutations(stops) : [greedyOrder(stops, origin, speedKmh)];
+    stops.length <= MAX_PERMUTATION_STOPS ? permutations(stops) : [greedyOrder(stops, origin, speedKmh, streets)];
   for (const order of candidates) {
     const legs = order.map((stop, i) => {
       const from = i === 0 ? origin : order[i - 1];
-      return from ? legOf(from, stop, speedKmh) : { km: 0, minutes: 0 };
+      return from ? legOf(from, stop, speedKmh, streets) : { km: 0, minutes: 0 };
     });
     const cost = orderCost(order, legs, penalty);
     if (!best || cost < best.cost - 1e-9) best = { order, legs, cost };
@@ -188,12 +199,12 @@ function bestOrder(stops, origin, speedKmh, sensitive) {
   return best;
 }
 
-function greedyOrder(stops, origin, speedKmh) {
+function greedyOrder(stops, origin, speedKmh, streets) {
   const remaining = [...stops];
   const order = [];
   let here = origin ?? remaining[0];
   while (remaining.length) {
-    remaining.sort((a, b) => legOf(here, a, speedKmh).km - legOf(here, b, speedKmh).km);
+    remaining.sort((a, b) => legOf(here, a, speedKmh, streets).km - legOf(here, b, speedKmh, streets).km);
     here = remaining.shift();
     order.push(here);
   }
@@ -282,6 +293,10 @@ function simulate(order, legs, { startTime, sensitivities, origin, T }) {
         distanceKm: round(leg.km, 2),
         to: stop.name,
         energy: Math.round(energy),
+        from: { lat: (previous ?? origin).lat, lng: (previous ?? origin).lng },
+        toPoint: { lat: stop.lat, lng: stop.lng },
+        estimated: leg.estimated,
+        ...(leg.geometry && { geometry: leg.geometry }),
       });
       clock += leg.minutes;
     }
@@ -319,7 +334,11 @@ function simulate(order, legs, { startTime, sensitivities, origin, T }) {
  * Plans a sensory-friendly route.
  * @param {object} request validated against `routeRequestSchema`
  */
-export function planSensoryRoute(request) {
+/**
+ * @param request validated against `routeRequestSchema`
+ * @param [options.streets] { km(a, b), geometry(a, b) } real street legs (see streetRouting.js)
+ */
+export function planSensoryRoute(request, { streets } = {}) {
   const sensitivities = request.sensory ?? [];
   const speedKmh = speedFor(request.accessibility);
   const startTime = request.startTime ?? DEFAULT_START_TIME;
@@ -333,7 +352,7 @@ export function planSensoryRoute(request) {
   // Plan, then drop the most draining stop until the day fits the time available.
   let plan;
   for (;;) {
-    const { order, legs } = bestOrder(stops, origin, speedKmh, sensitivities.length > 0);
+    const { order, legs } = bestOrder(stops, origin, speedKmh, sensitivities.length > 0, streets);
     plan = { order, ...simulate(order, legs, { startTime, sensitivities, origin, T }) };
     if (plan.totalMinutes <= budget || stops.length === 1) break;
     const drop = [...stops].sort(
@@ -361,7 +380,17 @@ export function planSensoryRoute(request) {
     warnings.push(T.uncertain);
   }
 
-  const path = plan.steps.filter((s) => s.type === 'start' || s.type === 'visit').map((s) => [s.lat, s.lng]);
+  // The line drawn on the map: real street shapes where known, straight lines otherwise.
+  const path = [];
+  let here = null;
+  for (const step of plan.steps) {
+    if (step.type === 'start' || step.type === 'visit') {
+      if (!here || here.lat !== step.lat || here.lng !== step.lng) path.push([step.lat, step.lng]);
+      here = step;
+    } else if (step.type === 'walk' && step.geometry) {
+      path.push(...step.geometry);
+    }
+  }
 
   return {
     summary: {

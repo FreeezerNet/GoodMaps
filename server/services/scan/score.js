@@ -1,6 +1,6 @@
 // Ported from Sensory-Safe Scanner (https://github.com/AsmaShoukat8/Sensory-safe),
 // by Asma Shoukat and Mariam Azeem, used with the authors' permission.
-// Changes for Good Maps: summary, fixes and area notes are returned as { key, args }
+// Changes for Places.ie: summary, fixes and area notes are returned as { key, args }
 // for translation; factors are identified by a stable `key`.
 //
 // Personalisation, Calm Score, calmest-area search, summary and quick fixes.

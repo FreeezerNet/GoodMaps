@@ -1,7 +1,7 @@
 {
-  "name": "goodmaps",
+  "name": "places-ie",
   "version": "1.0.0",
-  "description": "Good Maps - suggestions d'activités adaptées (accessibilité / PMR) générées par IA et affichées sur une carte.",
+  "description": "Places.ie - activités et parcours apaisés adaptés aux besoins d'accessibilité et sensoriels (IA, openrouteservice), affichés sur une carte.",
   "type": "module",
   "main": "server/index.js",
   "scripts": {

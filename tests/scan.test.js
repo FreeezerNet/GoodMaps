@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 
 process.env.SUGGESTION_MODE = 'mock'; // no vision model: never calls the paid API
 process.env.ANTHROPIC_API_KEY = '';
+process.env.ROUTING_MODE = 'estimate'; // never call openrouteservice from tests
 
 const { default: sharp } = await import('sharp');
 const { default: request } = await import('supertest');

@@ -8,7 +8,7 @@ import { ScanError } from '../services/scan/imageStats.js';
 import { scanErrorText } from '../services/scan/text.js';
 import { getSuggestions } from '../services/suggestionService.js';
 import { SuggestionError } from '../services/aiSuggestions.js';
-import { planSensoryRoute } from '../services/sensoryRoute.js';
+import { defaultRoutingClient, planWithStreets } from '../services/streetRouting.js';
 import { OPTION_LABELS, errorText, pickLang } from '../i18n.js';
 
 const router = Router();
@@ -44,7 +44,7 @@ const invalid = (req, res, error) => {
 };
 
 router.get('/health', (_req, res) => {
-  res.json({ status: 'ok', mode: useAi() ? 'ai' : 'demo' });
+  res.json({ status: 'ok', mode: useAi() ? 'ai' : 'demo', routing: defaultRoutingClient() ? 'openrouteservice' : 'estimate' });
 });
 
 /** Form choices (labels in ?lang=fr|en|ga), so the front-end never hard-codes them. */
@@ -68,10 +68,14 @@ router.post('/suggestions', suggestionLimiter, async (req, res, next) => {
 });
 
 /** Sensory-friendly itinerary through the suggested places (deterministic, offline). */
-router.post('/route', routeLimiter, (req, res) => {
+router.post('/route', routeLimiter, async (req, res, next) => {
   const parsed = routeRequestSchema.safeParse(req.body);
   if (!parsed.success) return invalid(req, res, parsed.error);
-  return res.json(planSensoryRoute(parsed.data));
+  try {
+    return res.json(await planWithStreets(parsed.data));
+  } catch (error) {
+    return next(error);
+  }
 });
 
 /* ---------------- Room scan (ported from Sensory-Safe Scanner) ---------------- */

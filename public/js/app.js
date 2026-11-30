@@ -43,6 +43,7 @@ const els = {
   routeWarnings: $('route-warnings'),
   routeSteps: $('route-steps'),
   routeDisclaimer: $('route-disclaimer'),
+  routeAttribution: $('route-attribution'),
   energyMeter: $('energy-meter'),
   energyFill: $('energy-fill'),
   energyValue: $('energy-value'),
@@ -220,10 +221,10 @@ function renderRoute(route) {
       if (step.type === 'start') {
         li.append(el('span', 'step__time', step.time), el('span', 'step__title', step.label));
       } else if (step.type === 'walk') {
-        li.append(
-          el('span', 'step__time', step.time),
-          el('span', 'step__meta', t('route.walk', formatMinutes(step.minutes), km(step.distanceKm), step.to)),
-        );
+        const onStreets = route.routing?.source === 'openrouteservice';
+        const how = step.geometry ? t(`route.via.${route.routing.kind}`) : onStreets && step.estimated ? t('route.estimated') : '';
+        const text = t('route.walk', formatMinutes(step.minutes), km(step.distanceKm), step.to);
+        li.append(el('span', 'step__time', step.time), el('span', 'step__meta', how ? `${text} · ${how}` : text));
       } else if (step.type === 'break') {
         li.append(
           el('span', 'step__time', step.time),
@@ -250,6 +251,7 @@ function renderRoute(route) {
     }),
   );
   els.routeDisclaimer.textContent = route.disclaimer;
+  els.routeAttribution.textContent = route.routing?.attribution ?? '';
   els.route.hidden = false;
   state.lastRoute = route;
   map.showRoute(route);

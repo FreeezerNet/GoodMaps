@@ -12,6 +12,13 @@ const config = Object.freeze({
   // "mock" forces the offline demo data, "ai" forces Claude, "auto" uses Claude when a key is set.
   suggestionMode: (process.env.SUGGESTION_MODE ?? 'auto').toLowerCase(),
   rateLimitPerMinute: Number.parseInt(process.env.RATE_LIMIT_PER_MINUTE ?? '10', 10),
+  // Street routing (openrouteservice): hosted API with a key, or a self-hosted ORS_URL.
+  orsApiKey: process.env.ORS_API_KEY ?? '',
+  // api.openrouteservice.org was retired on 2026-11-24; the hosted API now lives at api.heigit.org.
+  orsUrl: process.env.ORS_URL || 'https://api.heigit.org/openrouteservice',
+  orsUrlIsCustom: Boolean(process.env.ORS_URL),
+  // "auto" uses ORS when configured, "estimate" forces straight-line distances.
+  routingMode: (process.env.ROUTING_MODE ?? 'auto').toLowerCase(),
 });
 
 export function useAi() {

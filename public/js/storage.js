@@ -2,6 +2,7 @@
  * Remembers the user's preferences and already-seen places in localStorage
  * (bonus feature "mémorisation"). Every access is guarded: storage may be blocked.
  */
+// Storage keys keep the original 'goodmaps' prefix so saved preferences survive the rename.
 const PREFS_KEY = 'goodmaps.prefs.v1';
 const SEEN_KEY = 'goodmaps.seen.v1';
 const MAX_SEEN = 30;

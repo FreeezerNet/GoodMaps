@@ -1,11 +1,11 @@
 /* global L */
 import { t } from './i18n.js';
-/** Leaflet map with red Good Maps pins. */
+/** Leaflet map with green-and-gold Places.ie pins. */
 
 const DEFAULT_CENTER = [48.8698, 2.3319]; // Paris, Opéra
 const PIN_SVG = `<svg viewBox="0 0 32 44" aria-hidden="true">
-  <path d="M16 0C7.2 0 0 7 0 15.7 0 27.5 16 44 16 44s16-16.5 16-28.3C32 7 24.8 0 16 0z" fill="#f2545b"/>
-  <circle cx="16" cy="15.5" r="6" fill="#111"/>
+  <path d="M16 0C7.2 0 0 7 0 15.7 0 27.5 16 44 16 44s16-16.5 16-28.3C32 7 24.8 0 16 0z" fill="#0a5c3c"/>
+  <circle cx="16" cy="15.5" r="6" fill="#d4b062"/>
 </svg>`;
 
 function pinIcon(active) {

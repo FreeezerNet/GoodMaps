@@ -4,7 +4,7 @@ Status: **Phase 1 implemented** (this branch) · Phases 2–4 proposed
 
 ## 1. Why
 
-Good Maps already filters places by physical accessibility. But for many people the hardest
+Places.ie already filters places by physical accessibility. But for many people the hardest
 part of an outing is **sensory**, not physical: noise, crowds, harsh lighting, strong smells and the
 unpredictability of a new place. This includes autistic people, people with ADHD or sensory
 processing differences, migraine, PTSD, chronic fatigue, and often children and their carers.
@@ -121,7 +121,8 @@ user's start position, the end-to-end API, and input rejection. `npm test` runs 
 
 ## 7. Known limitations (Phase 1)
 
-- Distances are straight-line × 1.3, not real street routing; legs do not know about busy roads.
+- ~~Distances are straight-line × 1.3~~ → real streets since Phase 2 when openrouteservice is configured;
+  the estimate remains the fallback.
 - Sensory profiles come from the AI or demo data: **indicative only**, and the UI says so.
 - Calm hours are advice; the planner does not yet schedule visits *at* those hours or check opening hours.
 - Energy constants are heuristics, not personalised.
@@ -140,11 +141,29 @@ sound, smell or flicker; the UI says so.
 
 ## 8. Roadmap
 
-### Phase 2 — Real, quieter streets
+### Phase 2 — Real, quieter streets (implemented)
+
+`server/services/streetRouting.js` calls openrouteservice (`ORS_API_KEY`, hosted at
+`https://api.heigit.org/openrouteservice` since api.openrouteservice.org closed on 2026-11-24, or a
+self-hosted `ORS_URL`). A distance matrix orders the stops on real walking distances; each chosen leg
+is then routed with the person's profile and the plan is recomputed with those lengths:
+
+| Person | ORS profile | Options |
+| --- | --- | --- |
+| Wheelchair | `wheelchair` | max incline 6 %, max sloped kerb 6 cm, min width 0.9 m |
+| Noise / crowd sensitive, or sensory need | `foot-walking` | weightings quiet 1, green 0.8 |
+| Others | `foot-walking` | weightings quiet 0.6, green 0.5 |
+| Reduced mobility, pushchair, low vision | `foot-walking` | + avoid steps |
+
+Walking time still uses the person's own speed. Results are cached in memory (daily quota). If ORS is
+down, the planner falls back to the estimate and says so; a leg that fails keeps its matrix distance.
+The map draws the real street shapes; walk steps say "via quieter streets" or "wheelchair-accessible
+route"; attribution: © openrouteservice.org by HeiGIT · © OpenStreetMap contributors.
+
 Recommended engine: **openrouteservice** (wheelchair profile with kerb/incline/surface limits and
 built-in *quiet* and *green* weightings for walking), self-hosted with Docker on Irish OSM data or via
 its API. Alternative: **GraphHopper** with custom models. The old openrouteservice-app and
-graphhopper-maps front ends are not needed: Good Maps keeps its own map and calls the router from
+graphhopper-maps front ends are not needed: Places.ie keeps its own map and calls the router from
 the server. (FAR Planner was reviewed and is for robots, not street routing.)
 
 - Street routing via a self-hosted **OSRM** or **openrouteservice** (`foot-walking` and `wheelchair`

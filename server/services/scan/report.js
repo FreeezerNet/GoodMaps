@@ -7,7 +7,7 @@ import { lightingFactor, clutterFactor, crowdsFactor, patternsFactor, colorFacto
 import { calmScore, findCalmestArea, buildSummary, buildFixes, weightsFor } from './score.js';
 import { scanText } from './text.js';
 
-/** Good Maps sensory preferences -> scanner triggers. */
+/** Places.ie sensory preferences -> scanner triggers. */
 const PREF_TO_TRIGGERS = {
   lumiere: ['light', 'glare'],
   foule: ['crowds'],
@@ -17,7 +17,7 @@ const PREF_TO_TRIGGERS = {
 };
 export const triggersFromSensory = (sensory = []) => new Set(sensory.flatMap((s) => PREF_TO_TRIGGERS[s] ?? []));
 
-/** Factor score (0-100, higher = more bothersome) -> Good Maps sensory level. */
+/** Factor score (0-100, higher = more bothersome) -> Places.ie sensory level. */
 export const levelFromScore = (score) => (score < 34 ? 'faible' : score < 67 ? 'modere' : 'eleve');
 
 /**

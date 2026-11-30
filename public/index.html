@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Good Maps : suggestions d'activités adaptées à vos besoins d'accessibilité." />
-    <meta name="theme-color" content="#f2545b" />
-    <title>Good Maps</title>
+    <meta name="description" content="Places.ie : suggestions d'activités adaptées à vos besoins d'accessibilité." />
+    <meta name="theme-color" content="#0a5c3c" />
+    <title>Places.ie</title>
     <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,7 +22,7 @@
       <section id="splash" class="splash" aria-label="Chargement" data-i18n-aria="aria.loading">
         <div class="brand brand--large">
           <img src="/img/logo.svg" alt="" class="brand__logo" />
-          <p class="brand__name"><span class="brand__good">GOOD</span> MAPS</p>
+          <p class="brand__name"><span class="brand__good">PLACES</span><span class="brand__tld">.IE</span></p>
           <p class="brand__tagline" data-i18n="tagline">Suggestions d’activités adaptées</p>
         </div>
       </section>
@@ -40,9 +40,9 @@
           </button>
           <div class="brand brand--small">
             <img src="/img/logo.svg" alt="" class="brand__logo" />
-            <p class="brand__name"><span class="brand__good">GOOD</span> MAPS</p>
+            <p class="brand__name"><span class="brand__good">PLACES</span><span class="brand__tld">.IE</span></p>
           </div>
-          <button id="btn-info" class="icon-btn" type="button" aria-label="À propos de Good Maps" data-i18n-aria="aria.about">
+          <button id="btn-info" class="icon-btn" type="button" aria-label="À propos de Places.ie" data-i18n-aria="aria.about">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 11v6" />
               <circle cx="12" cy="7.5" r="0.6" class="fill" />
@@ -115,6 +115,7 @@
             <ul id="route-warnings" class="route__warnings"></ul>
             <ol id="route-steps" class="steps"></ol>
             <p id="route-disclaimer" class="muted route__disclaimer"></p>
+            <p id="route-attribution" class="muted route__attribution"></p>
           </section>
 
           <p class="disclaimer" data-i18n="disclaimer">
@@ -195,7 +196,7 @@
           <h2 id="scan-title" class="dialog__title" data-i18n="scan.title">Scanner un lieu</h2>
           <p id="scan-place" class="scan__place"></p>
           <p class="dialog__intro" data-i18n="scan.intro">
-            Prenez en photo l’endroit où vous êtes : Good Maps repère la lumière, les motifs, l’encombrement et
+            Prenez en photo l’endroit où vous êtes : Places.ie repère la lumière, les motifs, l’encombrement et
             les couleurs, puis vous indique la zone la plus calme.
           </p>
           <label class="btn btn--calm btn--block scan__pick">
@@ -233,7 +234,7 @@
             <dialog id="info-dialog" class="dialog" aria-labelledby="info-title">
         <div class="dialog__body">
           <button type="button" class="dialog__close" data-close aria-label="Fermer" data-i18n-aria="aria.close">×</button>
-          <h2 id="info-title" class="dialog__title">Good Maps</h2>
+          <h2 id="info-title" class="dialog__title">Places.ie</h2>
           <div class="lang-row">
             <label for="i-lang" class="lang-row__label" data-i18n="form.language">Langue</label>
             <select id="i-lang" class="input lang-select" data-lang-select>
@@ -243,7 +244,7 @@
             </select>
           </div>
           <p data-i18n="info.p1">
-            Good Maps vous propose des activités adaptées à vos besoins d’accessibilité,
+            Places.ie vous propose des activités adaptées à vos besoins d’accessibilité,
             vos envies et votre budget, grâce à l’intelligence artificielle.
           </p>
           <p data-i18n="info.p2">

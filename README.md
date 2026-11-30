@@ -1,6 +1,6 @@
-# Good Maps
+# Places.ie
 
-**Good Maps** propose des **activités adaptées** aux besoins d’accessibilité de chacun
+**Places.ie** propose des **activités adaptées** aux besoins d’accessibilité de chacun
 (fauteuil roulant, mobilité réduite, déficience visuelle ou auditive, etc.), à ses centres
 d’intérêt, à son budget et au temps dont il dispose. Les suggestions sont générées par
 une IA générative (Claude, d’Anthropic), renvoyées en **JSON validé** et affichées sur une carte.
@@ -11,7 +11,7 @@ Projet fil rouge du module *B3 – Coder avec l’IA générative* (EPSI).
 
 | Écran (maquette) | Description |
 | --- | --- |
-| 1. Splash | Logo Good Maps et slogan « Suggestions d’activités adaptées » |
+| 1. Splash | Logo Places.ie et slogan « Suggestions d’activités adaptées » |
 | 2. Formulaire « Bienvenue ! » | Ville, position GPS (optionnelle), besoins d’accessibilité, centres d’intérêt, accompagnement, budget, durée → bouton « Passer à la carte » |
 | 3. Carte | Carte OpenStreetMap avec marqueurs, bouton « Obtenir des suggestions », fiche de l’activité (description, équipements d’accessibilité, horaires, adresse), boutons « Réservez en ligne » et « Appelez maintenant », avertissement IA |
 
@@ -73,6 +73,11 @@ ajoutent un.
 | `SUGGESTION_MODE` | `auto` | `auto`, `ai` ou `mock` |
 | `RATE_LIMIT_PER_MINUTE` | `10` | Nombre max de demandes de suggestions par minute et par IP |
 | `PORT` | `3000` | Port HTTP |
+| `ORS_API_KEY` | *(vide)* | Clé [openrouteservice](https://openrouteservice.org/dev/#/signup) : itinéraires réels (rues calmes et vertes à pied, profil fauteuil roulant). Vide = distances estimées |
+| `ORS_URL` | `https://api.heigit.org/openrouteservice` | API openrouteservice (l’ancienne adresse `api.openrouteservice.org` est fermée depuis le 24/11/2026), ou une instance auto-hébergée |
+| `ROUTING_MODE` | `auto` | `auto` (openrouteservice si configuré) ou `estimate` |
+
+Derrière un proxy d’entreprise, Node 22+ lit `HTTPS_PROXY` avec `NODE_USE_ENV_PROXY=1`.
 
 ## Architecture
 

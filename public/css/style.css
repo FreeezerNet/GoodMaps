@@ -1,7 +1,11 @@
-/* Good Maps — design tokens from the Canva mockup (coral red, black, white, Montserrat). */
+/* Places.ie — design tokens: deep green and warm gold (contrast-checked, WCAG AA), Montserrat. */
 :root {
-  --red: #f2545b;
-  --red-dark: #d9434a;
+  --brand: #0a5c3c;
+  --brand-dark: #074430;
+  --gold: #a07c2c; /* large text and graphics only (3.9:1 on white) */
+  --gold-ink: #6e5214; /* gold-toned body text (7.3:1 on white) */
+  --gold-soft: #f5eedc;
+  --error: #b3261e;
   --black: #111111;
   --text: #1d1d1f;
   --muted: #6b6b70;
@@ -12,9 +16,9 @@
   --font: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --app-width: 480px;
   /* Sensory route: muted, low-arousal colours (never colour alone: levels are also written). */
-  --calm: #2f7d78;
-  --calm-soft: #e3f1ef;
-  --moderate: #9a6a00;
+  --calm: #0a5c3c;
+  --calm-soft: #e6f0ea;
+  --moderate: #7e5700;
   --moderate-soft: #fbf1d9;
   --intense: #b3363c;
   --intense-soft: #fbe3e4;
@@ -82,7 +86,11 @@ select {
 }
 
 .brand__good {
-  color: var(--red);
+  color: var(--brand);
+}
+
+.brand__tld {
+  color: var(--gold);
 }
 
 .brand__tagline {
@@ -227,12 +235,12 @@ svg .fill {
 }
 
 .btn--primary {
-  background: var(--red);
+  background: var(--brand);
   color: #fff;
 }
 
 .btn--primary:hover {
-  background: var(--red-dark);
+  background: var(--brand-dark);
 }
 
 .btn--ghost {
@@ -284,7 +292,7 @@ svg .fill {
 }
 
 .status.is-error {
-  color: var(--red-dark);
+  color: var(--error);
   font-weight: 600;
 }
 
@@ -352,8 +360,8 @@ svg .fill {
 .tags li {
   padding: 3px 9px;
   border-radius: 999px;
-  background: #fde8e9;
-  color: var(--red-dark);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
   font-size: 0.72rem;
   font-weight: 600;
 }
@@ -380,7 +388,7 @@ svg .fill {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--red);
+  color: var(--brand);
   font-size: 0.9rem;
   font-weight: 500;
   text-align: left;
@@ -393,7 +401,7 @@ svg .fill {
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 2px solid var(--red);
+  border: 2px solid var(--brand);
   border-radius: 50%;
   flex: none;
 }
@@ -402,10 +410,10 @@ svg .fill {
   width: 20px;
   height: 20px;
   fill: none;
-  stroke: var(--red);
+  stroke: var(--brand);
   stroke-width: 2.4;
   stroke-linecap: round;
-  color: var(--red);
+  color: var(--brand);
 }
 
 .action[aria-disabled='true'] {
@@ -547,7 +555,7 @@ select.input {
 }
 
 .check input {
-  accent-color: var(--red);
+  accent-color: var(--brand);
   width: 16px;
   height: 16px;
 }
@@ -582,7 +590,7 @@ select.input {
 }
 
 .chip input:checked + span {
-  background: var(--red);
+  background: var(--brand);
   color: #fff;
 }
 
@@ -591,7 +599,7 @@ select.input {
   margin: 0 0 10px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--red-dark);
+  color: var(--error);
   text-align: center;
 }
 
@@ -952,7 +960,7 @@ select.input {
   background: rgb(255 255 255 / 8%);
 }
 
-.scan__box--lighting { border-color: #f5c400; }
+.scan__box--lighting { border-color: #f2c200; }
 .scan__box--crowds { border-color: var(--intense); }
 .scan__box--patterns { border-color: #8a4fd8; }
 .scan__box--color { border-color: #e0478c; }

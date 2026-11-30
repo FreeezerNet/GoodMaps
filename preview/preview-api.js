@@ -1,5 +1,5 @@
 /**
- * Browser-only stand-in for the Good Maps server, used by the static preview build
+ * Browser-only stand-in for the Places.ie server, used by the static preview build
  * (npm run build:preview). It answers the app's /api/* calls with the same demo logic
  * the server runs: suggestions, sensory route planning, translations and the room scan
  * (pixel analysis only). Nothing leaves the browser.
